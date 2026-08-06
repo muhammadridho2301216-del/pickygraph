@@ -3,7 +3,7 @@
 import React, { useState, useCallback } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { useModal } from '../../../context/ModalContext';
-import { Briefcase, Link as LinkIcon, Palette, MessageCircle, Loader2, Check, Crop as CropIcon, ZoomIn, X, Upload } from 'lucide-react';
+import { Briefcase, Link as LinkIcon, Palette, MessageCircle, Loader2, Check, Crop as CropIcon, ZoomIn, X, Upload, Maximize2 } from 'lucide-react';
 import Cropper from 'react-easy-crop';
 import { getCroppedImg } from '../../../lib/cropImage';
 
@@ -17,7 +17,8 @@ export default function EnterpriseClient() {
   // For enterprise
   const [formData, setFormData] = useState({
     custom_domain: user?.customDomain || '',
-    custom_logo: user?.customLogo || ''
+    custom_logo: user?.customLogo || '',
+    custom_logo_size: user?.customLogoSize || 65
   });
   const [saving, setSaving] = useState(false);
 
@@ -37,7 +38,8 @@ export default function EnterpriseClient() {
     if (user) {
       setFormData({
         custom_domain: user.customDomain || '',
-        custom_logo: user.customLogo || ''
+        custom_logo: user.customLogo || '',
+        custom_logo_size: user.customLogoSize || 65
       });
     }
   }, [user]);
@@ -175,6 +177,57 @@ export default function EnterpriseClient() {
                   </p>
                 </div>
               </div>
+              {/* Custom Logo Size Slider & Live Preview */}
+              {formData.custom_logo && (
+                <div style={{ marginTop: '1.5rem', backgroundColor: 'var(--bg-dark)', padding: '1.25rem', borderRadius: '1rem', border: '1px solid var(--border)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+                    <label style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-primary)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <Maximize2 size={16} color="var(--primary)" /> Ukuran Display Logo di Galeri Klien
+                    </label>
+                    <span style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--primary)', backgroundColor: 'rgba(44, 176, 212, 0.1)', padding: '0.2rem 0.6rem', borderRadius: '0.5rem', border: '1px solid var(--border)', fontFamily: 'monospace' }}>
+                      {formData.custom_logo_size}px
+                    </span>
+                  </div>
+
+                  <input
+                    type="range"
+                    min={35}
+                    max={140}
+                    step={5}
+                    value={formData.custom_logo_size}
+                    onChange={e => setFormData({ ...formData, custom_logo_size: Number(e.target.value) })}
+                    style={{ width: '100%', accentColor: 'var(--primary)', cursor: 'pointer' }}
+                  />
+                  
+                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
+                    Geser slider untuk memperbesar/memperkecil logo sesuai keinginan di galeri klien Anda.
+                  </p>
+
+                  {/* Live Preview Box Header Mockup */}
+                  <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px dashed var(--border)' }}>
+                    <p style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      Live Preview Header Galeri Klien:
+                    </p>
+                    <div style={{ backgroundColor: 'var(--bg-card)', padding: '0.75rem 1.25rem', borderRadius: '0.75rem', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: '1rem', overflow: 'hidden' }}>
+                      <img
+                        src={formData.custom_logo}
+                        alt="Preview Logo"
+                        style={{
+                          height: `${formData.custom_logo_size}px`,
+                          width: 'auto',
+                          maxHeight: '140px',
+                          maxWidth: '100%',
+                          objectFit: 'contain'
+                        }}
+                      />
+                      <div style={{ borderLeft: '1px solid var(--border)', paddingLeft: '1rem' }}>
+                        <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)', display: 'block' }}>Judul Galeri Project</span>
+                        <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Klien: Nama Klien Anda</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
             <hr style={{ borderColor: 'var(--border)' }} />

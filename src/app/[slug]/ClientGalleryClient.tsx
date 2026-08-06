@@ -285,7 +285,7 @@ export default function ClientGalleryClient({ slug }: { slug: string }) {
       )}
       <header className="glass-panel" style={{ padding: '1rem 2rem', position: 'sticky', top: 0, zIndex: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-          <img src={project?.custom_logo || "/pickygraph.png"} alt="Galeri Klien Fotografer - Aplikasi Seleksi Foto - Client Proofing Web" style={{ height: '40px', width: 'auto', filter: project?.custom_logo ? 'none' : (isLightMode ? 'invert(1) hue-rotate(180deg)' : 'none'), borderRadius: project?.custom_logo ? '0.5rem' : '0' }} />
+          <img src={project?.custom_logo || "/pickygraph.png"} alt="Galeri Klien Fotografer - Aplikasi Seleksi Foto - Client Proofing Web" style={{ height: project?.custom_logo_size ? `${project.custom_logo_size}px` : (project?.custom_logo ? '65px' : '40px'), width: 'auto', maxHeight: '140px', maxWidth: '100%', objectFit: 'contain', filter: project?.custom_logo ? 'none' : (isLightMode ? 'invert(1) hue-rotate(180deg)' : 'none'), borderRadius: project?.custom_logo ? '0.5rem' : '0' }} />
           <div>
             <h1 style={{ fontSize: '1.25rem', margin: 0 }}>{project?.title}</h1>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', margin: 0 }}>Klien: {project?.client_name}</p>

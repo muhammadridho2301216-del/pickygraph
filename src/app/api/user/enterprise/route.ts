@@ -5,7 +5,7 @@ import { verifyToken } from '../../../../lib/auth';
 export async function PUT(req: Request) {
   try {
     const decoded = verifyToken(req);
-    const { custom_domain, custom_logo } = await req.json();
+    const { custom_domain, custom_logo, custom_logo_size } = await req.json();
 
     const client = getDbClient();
 
@@ -25,9 +25,11 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: 'Upgrade to Enterprise to use white-label features.' }, { status: 403 });
     }
 
+    const logoSize = Number(custom_logo_size) || 60;
+
     await client.execute({
-      sql: 'UPDATE pg_users SET custom_domain = ?, custom_logo = ? WHERE id = ?',
-      args: [custom_domain || null, custom_logo || null, decoded.userId]
+      sql: 'UPDATE pg_users SET custom_domain = ?, custom_logo = ?, custom_logo_size = ? WHERE id = ?',
+      args: [custom_domain || null, custom_logo || null, logoSize, decoded.userId]
     });
 
     return NextResponse.json({ message: 'Settings saved successfully' });

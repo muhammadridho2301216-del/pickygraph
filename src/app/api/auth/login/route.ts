@@ -66,7 +66,8 @@ export async function POST(req: Request) {
         projectLimit: isAdmin ? 999999 : user.project_limit,
         isEnterprise: isAdmin || (user.project_limit as number) >= 999999,
         customLogo: user.custom_logo || null,
-        customDomain: user.custom_domain || null
+        customDomain: user.custom_domain || null,
+        customLogoSize: user.custom_logo_size || 60
       }
     });
   } catch (e: any) {

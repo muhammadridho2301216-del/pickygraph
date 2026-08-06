@@ -15,6 +15,7 @@ type User = {
   isEnterprise: boolean;
   customLogo: string | null;
   customDomain: string | null;
+  customLogoSize?: number;
 };
 
 type AuthContextType = {

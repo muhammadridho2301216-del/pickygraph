@@ -13,7 +13,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
     // 1. Ambil Project Data
     const prjRes = await client.execute({
       sql: `
-        SELECT p.*, u.custom_logo, u.custom_domain 
+        SELECT p.*, u.custom_logo, u.custom_domain, u.custom_logo_size 
         FROM pg_projects p 
         LEFT JOIN pg_users u ON p.user_id = u.id 
         WHERE p.slug = ? LIMIT 1

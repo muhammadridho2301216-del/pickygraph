@@ -50,7 +50,8 @@ export async function GET(req: Request) {
         isUnlimited,
         isEnterprise: isAdmin || (effProjectLimit as number) >= 999999,
         customLogo: user.custom_logo || null,
-        customDomain: user.custom_domain || null
+        customDomain: user.custom_domain || null,
+        customLogoSize: user.custom_logo_size || 60
       },
       stats: {
         projectCount
