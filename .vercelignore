@@ -1,0 +1,43 @@
+# Editor directories and files
+.vscode
+.idea
+.DS_Store
+
+# Documentation and Local Configs
+*.md
+.gemini
+brain/
+scratch/
+
+# Local Environment
+.env*
+*.local
+
+# Tests & Coverage (Jika Nanti Ada)
+coverage/
+cypress/
+__tests__/
+
+# Build Cache
+.next
+.vercel
+out/
+build/
+dist/
+dist-ssr/
+
+# Dependencies
+node_modules/
+
+# Local Testing & Utility Scripts
+test.js
+test_sitemap.js
+migrate.js
+migrate.ts
+schema.js
+schema_update.js
+upload-env.cjs
+
+# Unused Root Images (Sudah dipindah ke src/app atau public)
+favicon.png
+
