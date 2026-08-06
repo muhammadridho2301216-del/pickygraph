@@ -8,7 +8,7 @@ export async function GET(req: Request) {
     const client = getDbClient();
     
     const userRes = await client.execute({
-      sql: 'SELECT id, email, full_name, studio_name, phone_number, name_last_updated, project_limit, unlimited_until, created_at, custom_logo, custom_domain FROM pg_users WHERE id = ? LIMIT 1',
+      sql: 'SELECT id, email, full_name, studio_name, phone_number, name_last_updated, project_limit, unlimited_until, created_at, custom_logo, custom_domain, custom_logo_size FROM pg_users WHERE id = ? LIMIT 1',
       args: [decoded.userId]
     });
 

@@ -191,32 +191,32 @@ export default function EnterpriseClient() {
 
                   <input
                     type="range"
-                    min={35}
-                    max={140}
-                    step={5}
-                    value={formData.custom_logo_size}
+                    min={25}
+                    max={65}
+                    step={1}
+                    value={formData.custom_logo_size || 40}
                     onChange={e => setFormData({ ...formData, custom_logo_size: Number(e.target.value) })}
                     style={{ width: '100%', accentColor: 'var(--primary)', cursor: 'pointer' }}
                   />
                   
                   <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
-                    Geser slider untuk memperbesar/memperkecil logo sesuai keinginan di galeri klien Anda.
+                    Geser slider untuk mempresisikan tinggi logo di header galeri (Rekomendasi: 35px - 50px).
                   </p>
 
                   {/* Live Preview Box Header Mockup */}
                   <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px dashed var(--border)' }}>
                     <p style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                      Live Preview Header Galeri Klien:
+                      Simulasi Realtime Header Galeri Klien:
                     </p>
                     <div style={{ backgroundColor: 'var(--bg-card)', padding: '0.75rem 1.25rem', borderRadius: '0.75rem', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: '1rem', overflow: 'hidden' }}>
                       <img
                         src={formData.custom_logo}
                         alt="Preview Logo"
                         style={{
-                          height: `${formData.custom_logo_size}px`,
+                          height: `${formData.custom_logo_size || 40}px`,
+                          maxHeight: '52px',
+                          maxWidth: '220px',
                           width: 'auto',
-                          maxHeight: '140px',
-                          maxWidth: '100%',
                           objectFit: 'contain'
                         }}
                       />
