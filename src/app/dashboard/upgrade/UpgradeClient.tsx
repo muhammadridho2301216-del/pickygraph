@@ -178,9 +178,43 @@ export default function UpgradeClient() {
 
   const getVaNumber = () => {
     if (!paymentData?.pakasir_data) return '';
-    const obj = (paymentData.pakasir_data as any).data || paymentData.pakasir_data;
-    if (typeof obj === 'string' || typeof obj === 'number') return String(obj);
-    return obj.va_number || obj.virtual_account || obj.payment_number || obj.account_number || obj.va || obj.number || '';
+    let obj = paymentData.pakasir_data;
+
+    // If stringified JSON, parse it first
+    if (typeof obj === 'string') {
+      try {
+        obj = JSON.parse(obj);
+      } catch {
+        const trimmed = obj.trim();
+        if (/^\d+$/.test(trimmed)) return trimmed;
+      }
+    }
+
+    // Unwrap nested objects if any
+    const target = obj?.data || obj?.payment || obj?.transaction || obj;
+
+    if (!target) return '';
+    if (typeof target === 'number') return String(target);
+    if (typeof target === 'string') {
+      const trimmed = target.trim();
+      if (/^\d+$/.test(trimmed)) return trimmed;
+    }
+
+    // Check all possible Pakasir VA response keys (including payment_code & payment_number)
+    const candidate = 
+      target.payment_code ||
+      target.payment_number ||
+      target.va_number ||
+      target.virtual_account ||
+      target.account_number ||
+      target.pay_code ||
+      target.code ||
+      target.va ||
+      target.number ||
+      target.nomor_va ||
+      '';
+
+    return String(candidate).trim();
   };
 
   const handleCopyVa = () => {
