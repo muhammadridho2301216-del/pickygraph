@@ -442,10 +442,10 @@ export default function LandingClient() {
                 objectFit: 'contain', 
                 outline: 'none', 
                 border: 'none', 
-                mixBlendMode: theme === 'dark' ? 'screen' : 'screen',
+                mixBlendMode: theme === 'dark' ? 'screen' : 'multiply',
                 filter: theme === 'dark' 
                   ? 'contrast(160%) brightness(75%) drop-shadow(0 0 20px rgba(44, 176, 212, 0.9)) drop-shadow(0 0 45px rgba(44, 176, 212, 0.5))'
-                  : 'contrast(160%) brightness(75%) drop-shadow(0 0 20px rgba(15, 23, 80, 0.9)) drop-shadow(0 0 45px rgba(28, 50, 140, 0.6))',
+                  : 'invert(1) hue-rotate(190deg) contrast(140%) drop-shadow(0 0 20px rgba(28, 57, 142, 0.9)) drop-shadow(0 0 45px rgba(28, 57, 142, 0.6))',
                 WebkitMaskImage: 'radial-gradient(circle at center, rgba(0,0,0,1) 45%, rgba(0,0,0,0) 95%)',
                 maskImage: 'radial-gradient(circle at center, rgba(0,0,0,1) 45%, rgba(0,0,0,0) 95%)',
                 transition: 'filter 0.3s ease'
