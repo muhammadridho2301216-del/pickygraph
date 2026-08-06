@@ -237,7 +237,7 @@ export default function ProjectListClient() {
                 borderRadius: '1.25rem', 
                 display: 'flex', 
                 flexDirection: 'column', 
-                justify: 'space-between',
+                justifyContent: 'space-between',
                 transition: 'all 0.3s ease',
                 border: '1px solid var(--glass-border)'
               }}

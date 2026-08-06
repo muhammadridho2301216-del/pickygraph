@@ -282,7 +282,7 @@ export default function UpgradeClient() {
                   transition: 'all 0.3s ease',
                   display: 'flex',
                   flexDirection: 'column',
-                  justify: 'space-between'
+                  justifyContent: 'space-between'
                 }} 
                 onClick={() => setSelectedPackage('medium')}
               >
@@ -324,7 +324,7 @@ export default function UpgradeClient() {
                   overflow: 'hidden',
                   display: 'flex',
                   flexDirection: 'column',
-                  justify: 'space-between',
+                  justifyContent: 'space-between',
                   boxShadow: '0 8px 32px rgba(44, 176, 212, 0.2)'
                 }} 
                 onClick={() => setSelectedPackage('premium')}
