@@ -83,17 +83,36 @@ export default function UpgradeClient() {
       setPaymentData(data.payment);
       setPaymentStatus('waiting');
 
+      const getPakasirObj = (pakasirData: any) => {
+        if (!pakasirData) return null;
+        if (typeof pakasirData === 'string') {
+          try { return JSON.parse(pakasirData); } catch { return pakasirData; }
+        }
+        if (pakasirData.data && typeof pakasirData.data === 'object') return pakasirData.data;
+        if (pakasirData.payment && typeof pakasirData.payment === 'object') return pakasirData.payment;
+        if (pakasirData.transaction && typeof pakasirData.transaction === 'object') return pakasirData.transaction;
+        return pakasirData;
+      };
+
+      const getQrisString = (pakasirData: any): string => {
+        const obj = getPakasirObj(pakasirData);
+        if (!obj) return '';
+        if (typeof obj === 'string') return obj;
+        return obj.qris_string || obj.qr_string || obj.qris || obj.qr_code || obj.qris_content || obj.payment_number || obj.qr_url || obj.url || '';
+      };
+
       // Generate QR code if QRIS
       if (selectedMethod === 'qris' && data.payment.pakasir_data) {
-        const qrString = data.payment.pakasir_data.qr_string || 
-                         data.payment.pakasir_data.qris_string ||
-                         data.payment.pakasir_data.data ||
-                         JSON.stringify(data.payment.pakasir_data);
-        try {
-          const url = await QRCode.toDataURL(qrString, { width: 280, margin: 2 });
-          setQrDataUrl(url);
-        } catch {
-          setQrDataUrl(`https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(qrString)}`);
+        const qrRaw = getQrisString(data.payment.pakasir_data);
+        if (qrRaw.startsWith('http://') || qrRaw.startsWith('https://')) {
+          setQrDataUrl(qrRaw);
+        } else if (qrRaw) {
+          try {
+            const url = await QRCode.toDataURL(qrRaw, { width: 280, margin: 2 });
+            setQrDataUrl(url);
+          } catch {
+            setQrDataUrl(`https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(qrRaw)}`);
+          }
         }
       }
 
@@ -130,8 +149,9 @@ export default function UpgradeClient() {
 
   const getVaNumber = () => {
     if (!paymentData?.pakasir_data) return '';
-    const d = paymentData.pakasir_data;
-    return d.va_number || d.virtual_account || d.account_number || d.data || '';
+    const obj = (paymentData.pakasir_data as any).data || paymentData.pakasir_data;
+    if (typeof obj === 'string' || typeof obj === 'number') return String(obj);
+    return obj.va_number || obj.virtual_account || obj.payment_number || obj.account_number || obj.va || obj.number || '';
   };
 
   const handleCopyVa = () => {
