@@ -201,7 +201,7 @@ export default function UpgradeClient() {
     }
 
     // Check all possible Pakasir VA response keys (including payment_code & payment_number)
-    const candidate = 
+    const candidate =
       target.payment_code ||
       target.payment_number ||
       target.va_number ||
@@ -355,18 +355,18 @@ export default function UpgradeClient() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', marginBottom: '3rem' }}>
             {/* Medium Plan */}
             {(!user?.projectLimit || user.projectLimit < 10) && (
-              <div 
-                className={`glass-panel ${selectedPackage === 'medium' ? 'glass-panel-elevated' : ''}`} 
-                style={{ 
-                  padding: '2rem 1.75rem', 
-                  borderRadius: '1.25rem', 
-                  border: selectedPackage === 'medium' ? '2px solid var(--primary)' : '1px solid var(--border)', 
-                  cursor: 'pointer', 
+              <div
+                className={`glass-panel ${selectedPackage === 'medium' ? 'glass-panel-elevated' : ''}`}
+                style={{
+                  padding: '2rem 1.75rem',
+                  borderRadius: '1.25rem',
+                  border: selectedPackage === 'medium' ? '2px solid var(--primary)' : '1px solid var(--border)',
+                  cursor: 'pointer',
                   transition: 'all 0.3s ease',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between'
-                }} 
+                }}
                 onClick={() => setSelectedPackage('medium')}
               >
                 <div>
@@ -395,21 +395,21 @@ export default function UpgradeClient() {
 
             {/* Premium Plan */}
             {(!user?.projectLimit || user.projectLimit < 20) && (
-              <div 
-                className="glass-panel-elevated" 
-                style={{ 
-                  padding: '2rem 1.75rem', 
-                  borderRadius: '1.25rem', 
-                  background: 'linear-gradient(145deg, rgba(44,176,212,0.15), rgba(15,34,48,0.9))', 
-                  border: selectedPackage === 'premium' ? '2px solid var(--primary)' : '1px solid var(--primary)', 
-                  cursor: 'pointer', 
-                  position: 'relative', 
+              <div
+                className="glass-panel-elevated"
+                style={{
+                  padding: '2rem 1.75rem',
+                  borderRadius: '1.25rem',
+                  background: 'linear-gradient(145deg, rgba(44,176,212,0.15), rgba(15,34,48,0.9))',
+                  border: selectedPackage === 'premium' ? '2px solid var(--primary)' : '1px solid var(--primary)',
+                  cursor: 'pointer',
+                  position: 'relative',
                   overflow: 'hidden',
                   display: 'flex',
                   flexDirection: 'column',
                   justifyContent: 'space-between',
                   boxShadow: '0 8px 32px rgba(44, 176, 212, 0.2)'
-                }} 
+                }}
                 onClick={() => setSelectedPackage('premium')}
               >
                 <div style={{ position: 'absolute', top: 0, right: 0, background: 'var(--primary)', color: '#040b10', fontSize: '0.7rem', padding: '0.25rem 0.85rem', borderBottomLeftRadius: '0.75rem', fontWeight: 800 }}>

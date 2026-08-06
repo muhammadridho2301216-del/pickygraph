@@ -285,7 +285,7 @@ export default function ClientGalleryClient({ slug }: { slug: string }) {
       )}
       <header className="glass-panel" style={{ padding: '1rem 2rem', position: 'sticky', top: 0, zIndex: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-          <img src={project?.custom_logo || "/pickygraph.png"} alt="Galeri Klien Fotografer - Aplikasi Seleksi Foto - Client Proofing Web" style={{ height: project?.custom_logo_size ? `${project.custom_logo_size}px` : '40px', maxHeight: '52px', maxWidth: '220px', width: 'auto', objectFit: 'contain', filter: project?.custom_logo ? (isLightMode ? 'drop-shadow(0px 1px 3px rgba(0, 0, 0, 0.7)) drop-shadow(0px 0px 1px rgba(0, 0, 0, 0.9))' : 'none') : (isLightMode ? 'invert(1) hue-rotate(180deg)' : 'none'), borderRadius: project?.custom_logo ? '0.5rem' : '0' }} />
+          <img src={project?.custom_logo || "/pickygraph.png"} alt="Galeri Klien Fotografer - Aplikasi Seleksi Foto - Client Proofing Web" style={{ height: project?.custom_logo_size ? `${project.custom_logo_size}px` : '40px', maxHeight: '52px', maxWidth: '220px', width: 'auto', objectFit: 'contain', filter: project?.custom_logo ? (isLightMode ? 'drop-shadow(0px 3px 12px rgba(0, 0, 0, 0.15)) drop-shadow(0px 1px 3px rgba(0, 0, 0, 0.08))' : 'none') : (isLightMode ? 'invert(1) hue-rotate(180deg)' : 'none'), borderRadius: project?.custom_logo ? '0.5rem' : '0' }} />
           <div>
             <h1 style={{ fontSize: '1.25rem', margin: 0 }}>{project?.title}</h1>
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', margin: 0 }}>Klien: {project?.client_name}</p>
