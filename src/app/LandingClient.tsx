@@ -14,16 +14,10 @@ export default function LandingClient() {
   const [blogs, setBlogs] = useState<any[]>([]);
   const [currentBlogIndex, setCurrentBlogIndex] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [showSplash, setShowSplash] = useState(true);
   const router = useRouter();
 
   useEffect(() => {
     setMounted(true);
-    if (sessionStorage.getItem('splashShown')) {
-      setShowSplash(false);
-    } else {
-      sessionStorage.setItem('splashShown', 'true');
-    }
     
     fetch('/api/blog')
       .then(res => res.json())
@@ -66,22 +60,6 @@ export default function LandingClient() {
   ];
 
   return (
-    <>
-      <AnimatePresence>
-        {showSplash && (
-          <motion.div
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.8, ease: "easeInOut" }}
-            onClick={() => setShowSplash(false)}
-            style={{ position: 'fixed', inset: 0, zIndex: 999999, backgroundColor: '#0a0e12', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
-          >
-            <video src="/intro.mp4" autoPlay muted playsInline onEnded={() => setShowSplash(false)} style={{ width: '100%', maxWidth: '500px', height: 'auto', objectFit: 'contain', outline: 'none', border: 'none', mixBlendMode: 'lighten' }} />
-            <p style={{ marginTop: '1.5rem', color: 'rgba(255,255,255,0.4)', fontSize: '0.875rem', letterSpacing: '0.05em' }}>Klik di mana saja untuk lewati</p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
     <PublicLayout>
       <style>{`
         /* SWISS TYPOGRAPHY UTILITIES (Helvetica, Contrast, Grid) */
@@ -443,6 +421,26 @@ export default function LandingClient() {
           </div>
         </section>
 
+        {/* LOGO ANIMATION VIDEO SECTION BELOW PRICING */}
+        <section style={{ width: '100%', padding: '2rem 1rem 6rem', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.95 }} 
+            whileInView={{ opacity: 1, scale: 1 }} 
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            style={{ width: '100%', maxWidth: '550px', margin: '0 auto' }}
+          >
+            <video 
+              src="/intro.mp4" 
+              autoPlay 
+              loop 
+              muted 
+              playsInline 
+              style={{ width: '100%', height: 'auto', objectFit: 'contain', outline: 'none', border: 'none', mixBlendMode: 'lighten' }} 
+            />
+          </motion.div>
+        </section>
+
         {/* 4. FAQ */}
         <section className="bento-section" style={{ borderTop: '1px solid var(--border)' }}>
           <h2 className="font-black text-tracking-tight" style={{ fontSize: 'clamp(2rem, 4vw, 3rem)', marginBottom: '3rem' }}>FAQ.</h2>
@@ -467,6 +465,5 @@ export default function LandingClient() {
 
       </div>
     </PublicLayout>
-    </>
   );
 }
