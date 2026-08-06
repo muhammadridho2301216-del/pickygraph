@@ -241,7 +241,7 @@ export default function EnterpriseClient() {
                           maxWidth: '220px',
                           width: 'auto',
                           objectFit: 'contain',
-                          filter: previewLightMode ? 'drop-shadow(0px 3px 12px rgba(0, 0, 0, 0.15)) drop-shadow(0px 1px 3px rgba(0, 0, 0, 0.08))' : 'none'
+                          filter: previewLightMode ? 'drop-shadow(0px 1px 2px rgba(0, 0, 0, 0.35)) drop-shadow(0px 4px 8px rgba(0, 0, 0, 0.22))' : 'none'
                         }}
                       />
                       <div style={{ borderLeft: previewLightMode ? '1px solid #cbd5e1' : '1px solid var(--border)', paddingLeft: '1rem' }}>
