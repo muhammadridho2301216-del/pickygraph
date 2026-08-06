@@ -23,6 +23,8 @@ export default function UpgradeClient() {
   const [selectedPackage, setSelectedPackage] = useState<'medium' | 'premium' | null>(null);
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>('qris');
   const [isCreating, setIsCreating] = useState(false);
+  const [loadingProgress, setLoadingProgress] = useState(0);
+  const [loadingStepText, setLoadingStepText] = useState('Membuat Order ID...');
 
   // Payment state
   const [paymentData, setPaymentData] = useState<any>(null);
@@ -63,6 +65,23 @@ export default function UpgradeClient() {
   const handleCreatePayment = async () => {
     if (!selectedPackage || !token) return;
     setIsCreating(true);
+    setLoadingProgress(10);
+    setLoadingStepText('Memulai pembuatan transaksi...');
+
+    // Progress bar ticker simulation
+    let currentProgress = 10;
+    const progressInterval = setInterval(() => {
+      currentProgress += Math.floor(Math.random() * 12) + 8;
+      if (currentProgress >= 90) {
+        currentProgress = 90;
+        setLoadingStepText('Menunggu respon akhir server Pakasir...');
+      } else if (currentProgress >= 65) {
+        setLoadingStepText('Menggenerasi kode QRIS & nomor Virtual Account...');
+      } else if (currentProgress >= 35) {
+        setLoadingStepText('Menghubungkan ke API Pakasir Payment Gateway...');
+      }
+      setLoadingProgress(currentProgress);
+    }, 220);
 
     try {
       const res = await fetch('/api/user/upgrade', {
@@ -79,6 +98,14 @@ export default function UpgradeClient() {
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Gagal membuat transaksi');
+
+      // Finish progress animation to 100%
+      clearInterval(progressInterval);
+      setLoadingProgress(100);
+      setLoadingStepText('Berhasil! Menampilkan instruksi pembayaran...');
+
+      // Small delay for user satisfaction of 100%
+      await new Promise(r => setTimeout(r, 450));
 
       setPaymentData(data.payment);
       setPaymentStatus('waiting');
@@ -120,9 +147,11 @@ export default function UpgradeClient() {
       startPolling(data.payment.order_id);
 
     } catch (e: any) {
+      clearInterval(progressInterval);
       showAlert('Gagal', e.message, 'error');
     } finally {
       setIsCreating(false);
+      setLoadingProgress(0);
     }
   };
 
@@ -430,6 +459,85 @@ export default function UpgradeClient() {
             </div>
           )}
         </>
+      )}
+
+      {/* Interactive Progress Loading Modal (0% - 100%) */}
+      {isCreating && (
+        <div style={{
+          position: 'fixed',
+          inset: 0,
+          backgroundColor: 'rgba(0, 0, 0, 0.82)',
+          backdropFilter: 'blur(10px)',
+          WebkitBackdropFilter: 'blur(10px)',
+          zIndex: 99999,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '1.5rem'
+        }}>
+          <div className="glass-panel-elevated animate-fade-in" style={{
+            width: '100%',
+            maxWidth: '460px',
+            padding: '2.5rem 2rem',
+            borderRadius: '1.5rem',
+            textAlign: 'center',
+            border: '1px solid var(--primary)',
+            boxShadow: '0 20px 50px rgba(0, 0, 0, 0.6)'
+          }}>
+            <div style={{
+              width: '64px',
+              height: '64px',
+              borderRadius: '50%',
+              backgroundColor: 'rgba(44, 176, 212, 0.12)',
+              border: '1px solid rgba(44, 176, 212, 0.3)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              margin: '0 auto 1.5rem',
+              color: 'var(--primary)'
+            }}>
+              <Loader2 className="animate-spin" size={32} />
+            </div>
+
+            <h3 style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: '0.4rem', color: 'var(--text-primary)' }}>
+              Memproses Pembayaran Pakasir
+            </h3>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: '1.75rem' }}>
+              Mohon tunggu sebentar, sistem sedang menggenerasi instruksi pembayaran resmi...
+            </p>
+
+            {/* Progress Percentage Badge & Bar */}
+            <div style={{ marginBottom: '1.5rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem', fontSize: '0.85rem' }}>
+                <span style={{ color: 'var(--text-secondary)', fontWeight: 500 }}>{loadingStepText}</span>
+                <span style={{ color: 'var(--primary)', fontWeight: 800, fontFamily: 'monospace', fontSize: '1rem' }}>{loadingProgress}%</span>
+              </div>
+
+              <div style={{
+                width: '100%',
+                height: '10px',
+                backgroundColor: 'var(--bg-dark)',
+                borderRadius: '1rem',
+                overflow: 'hidden',
+                border: '1px solid var(--border)',
+                padding: '2px'
+              }}>
+                <div style={{
+                  height: '100%',
+                  width: `${loadingProgress}%`,
+                  backgroundColor: 'var(--primary)',
+                  borderRadius: '1rem',
+                  transition: 'width 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+                  boxShadow: '0 0 12px var(--primary)'
+                }} />
+              </div>
+            </div>
+
+            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', backgroundColor: 'var(--bg-dark)', padding: '0.6rem 1rem', borderRadius: '0.75rem', border: '1px solid var(--border)' }}>
+              Paket: <strong style={{ color: 'var(--text-primary)' }}>{selectedPackage === 'medium' ? 'Medium (Rp 25.000)' : 'Premium (Rp 50.000)'}</strong> — Metode: <strong style={{ color: 'var(--primary)' }}>{METHODS.find(m => m.id === selectedMethod)?.label}</strong>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
