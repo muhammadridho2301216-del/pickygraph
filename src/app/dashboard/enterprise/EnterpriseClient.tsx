@@ -3,7 +3,7 @@
 import React, { useState, useCallback } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { useModal } from '../../../context/ModalContext';
-import { Briefcase, Link as LinkIcon, Palette, MessageCircle, Loader2, Check, Crop as CropIcon, ZoomIn, RotateCw, X, Upload } from 'lucide-react';
+import { Briefcase, Link as LinkIcon, Palette, MessageCircle, Loader2, Check, Crop as CropIcon, ZoomIn, X, Upload } from 'lucide-react';
 import Cropper from 'react-easy-crop';
 import { getCroppedImg } from '../../../lib/cropImage';
 
@@ -26,8 +26,8 @@ export default function EnterpriseClient() {
   const [imageSrc, setImageSrc] = useState<string | null>(null);
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
-  const [rotation, setRotation] = useState(0);
-  const [aspect, setAspect] = useState<number | undefined>(1); // 1:1 square default
+  const [aspect, setAspect] = useState<number | undefined>(undefined); // Custom/Free layout default
+  const [nativeAspect, setNativeAspect] = useState<number | undefined>(undefined);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<any>(null);
   const [uploadingLogo, setUploadingLogo] = useState(false);
 
@@ -51,14 +51,28 @@ export default function EnterpriseClient() {
       const file = e.target.files[0];
       const reader = new FileReader();
       reader.addEventListener('load', () => {
-        setImageSrc(reader.result as string);
+        const src = reader.result as string;
+        setImageSrc(src);
         setCrop({ x: 0, y: 0 });
         setZoom(1);
-        setRotation(0);
+
+        // Detect natural image proportions so layout fits original photo perfectly
+        const img = new Image();
+        img.src = src;
+        img.onload = () => {
+          if (img.naturalWidth && img.naturalHeight) {
+            const calculated = img.naturalWidth / img.naturalHeight;
+            setNativeAspect(calculated);
+            setAspect(calculated); // Automatically adapt to original photo layout
+          } else {
+            setNativeAspect(undefined);
+            setAspect(undefined);
+          }
+        };
+
         setCropModalOpen(true);
       });
       reader.readAsDataURL(file);
-      // Reset input value so re-selecting same file works
       e.target.value = '';
     }
   };
@@ -138,11 +152,12 @@ export default function EnterpriseClient() {
                 <Palette size={20} color="var(--primary)" /> Logo Kustom Studio
               </h3>
               <p style={{ color: 'var(--text-secondary)', marginBottom: '1.25rem', fontSize: '0.875rem' }}>
-                Logo ini akan menggantikan logo Pickygraph di semua galeri klien Anda. Setiap file gambar yang diunggah dapat dipotong (*crop*) sesuai keinginan.
+                Logo ini akan menggantikan logo Pickygraph di semua galeri klien Anda. Ukuran layout menyesuaikan proporsi asli logo Anda secara fleksibel.
               </p>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
-                <div style={{ width: '130px', height: '130px', borderRadius: '1rem', backgroundColor: 'var(--bg-dark)', border: '2px dashed var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', padding: '0.5rem', flexShrink: 0 }}>
+                {/* Flexible Proportion Preview Container */}
+                <div style={{ minWidth: '140px', maxWidth: '280px', minHeight: '80px', maxHeight: '140px', borderRadius: '1rem', backgroundColor: 'var(--bg-dark)', border: '2px dashed var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', padding: '0.75rem', flexShrink: 0 }}>
                   {formData.custom_logo ? (
                     <img src={formData.custom_logo} alt="Custom Logo Studio" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
                   ) : (
@@ -156,7 +171,7 @@ export default function EnterpriseClient() {
                     <input type="file" accept="image/*" onChange={handleSelectFile} style={{ display: 'none' }} disabled={saving} />
                   </label>
                   <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.5rem' }}>
-                    Format yang didukung: PNG, JPG, WEBP. Fitur Crop otomatis aktif saat file dipilih.
+                    Ukuran crop otomatis menyesuaikan layout rasio foto asli Anda tanpa batasan kotak kaku.
                   </p>
                 </div>
               </div>
@@ -194,7 +209,7 @@ export default function EnterpriseClient() {
         {/* Modal Crop Logo */}
         {cropModalOpen && imageSrc && (
           <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 200, padding: '1rem' }}>
-            <div className="glass-panel-elevated animate-fade-in" style={{ width: '100%', maxWidth: '650px', borderRadius: '1.5rem', overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: '90vh' }}>
+            <div className="glass-panel-elevated animate-fade-in" style={{ width: '100%', maxWidth: '680px', borderRadius: '1.5rem', overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: '90vh' }}>
               {/* Header Modal */}
               <div style={{ padding: '1.25rem 1.5rem', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', backgroundColor: 'var(--bg-card)' }}>
                 <h3 style={{ fontSize: '1.25rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -206,23 +221,21 @@ export default function EnterpriseClient() {
               </div>
 
               {/* Cropper Container Area */}
-              <div style={{ position: 'relative', width: '100%', height: '350px', backgroundColor: '#000' }}>
+              <div style={{ position: 'relative', width: '100%', height: '360px', backgroundColor: '#000' }}>
                 <Cropper
                   image={imageSrc}
                   crop={crop}
                   zoom={zoom}
-                  rotation={rotation}
                   aspect={aspect}
                   onCropChange={setCrop}
                   onZoomChange={setZoom}
-                  onRotationChange={setRotation}
                   onCropComplete={onCropComplete}
                 />
               </div>
 
               {/* Controls Toolbar */}
               <div style={{ padding: '1.25rem 1.5rem', backgroundColor: 'var(--bg-card)', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                {/* Zoom & Aspect controls */}
+                {/* Zoom & Aspect Ratio Selection */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
                   {/* Zoom Slider */}
                   <div style={{ flex: 1, minWidth: '180px', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
@@ -239,22 +252,31 @@ export default function EnterpriseClient() {
                     />
                   </div>
 
-                  {/* Rotate Button */}
-                  <button
-                    onClick={() => setRotation(r => (r + 90) % 360)}
-                    className="btn-outline"
-                    style={{ padding: '0.4rem 0.85rem', fontSize: '0.8rem' }}
-                  >
-                    <RotateCw size={16} /> Putar 90°
-                  </button>
-
-                  {/* Aspect Ratio Presets */}
-                  <div style={{ display: 'flex', gap: '0.35rem' }}>
+                  {/* Flexible Aspect Ratio Presets */}
+                  <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+                    {nativeAspect && (
+                      <button
+                        type="button"
+                        onClick={() => setAspect(nativeAspect)}
+                        className={aspect === nativeAspect ? 'btn-primary' : 'btn-outline'}
+                        style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem' }}
+                      >
+                        Asli Foto
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setAspect(undefined)}
+                      className={aspect === undefined ? 'btn-primary' : 'btn-outline'}
+                      style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem' }}
+                    >
+                      Bebas (Custom)
+                    </button>
                     <button
                       type="button"
                       onClick={() => setAspect(1)}
                       className={aspect === 1 ? 'btn-primary' : 'btn-outline'}
-                      style={{ padding: '0.35rem 0.6rem', fontSize: '0.75rem' }}
+                      style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem' }}
                     >
                       1:1 Square
                     </button>
@@ -262,22 +284,22 @@ export default function EnterpriseClient() {
                       type="button"
                       onClick={() => setAspect(4 / 3)}
                       className={aspect === 4 / 3 ? 'btn-primary' : 'btn-outline'}
-                      style={{ padding: '0.35rem 0.6rem', fontSize: '0.75rem' }}
+                      style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem' }}
                     >
                       4:3
                     </button>
                     <button
                       type="button"
-                      onClick={() => setAspect(undefined)}
-                      className={aspect === undefined ? 'btn-primary' : 'btn-outline'}
-                      style={{ padding: '0.35rem 0.6rem', fontSize: '0.75rem' }}
+                      onClick={() => setAspect(16 / 9)}
+                      className={aspect === 16 / 9 ? 'btn-primary' : 'btn-outline'}
+                      style={{ padding: '0.35rem 0.65rem', fontSize: '0.75rem' }}
                     >
-                      Bebas
+                      16:9
                     </button>
                   </div>
                 </div>
 
-                {/* Footer Modal Action Buttons */}
+                {/* Footer Action Buttons */}
                 <div style={{ display: 'flex', gap: '1rem', marginTop: '0.5rem' }}>
                   <button
                     type="button"
