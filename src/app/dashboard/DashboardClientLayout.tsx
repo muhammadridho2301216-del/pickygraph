@@ -188,22 +188,86 @@ export default function DashboardClientLayout({ children }: { children: React.Re
 
       {/* Main Content */}
       <main className="dashboard-main">
-        <header style={{ height: '65px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 1.25rem', backgroundColor: 'var(--bg-card)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <button className="mobile-menu-btn" onClick={() => setIsSidebarOpen(true)}>
-              <Menu size={24} />
+        <header style={{ 
+          height: '65px', 
+          borderBottom: '1px solid var(--border)', 
+          display: 'flex', 
+          alignItems: 'center', 
+          justifyContent: 'space-between', 
+          padding: '0 1rem', 
+          backgroundColor: 'var(--bg-card)',
+          position: 'sticky',
+          top: 0,
+          zIndex: 40,
+          gap: '0.5rem'
+        }}>
+          {/* Left section: Hamburger button + Brand Title */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', minWidth: 0, flex: '1 1 auto' }}>
+            <button 
+              className="mobile-menu-btn" 
+              onClick={() => setIsSidebarOpen(true)}
+              style={{ 
+                padding: '0.4rem', 
+                borderRadius: '0.5rem', 
+                backgroundColor: 'var(--bg-elevated)', 
+                border: '1px solid var(--border)',
+                flexShrink: 0 
+              }}
+              title="Buka Menu Navigasi"
+            >
+              <Menu size={20} />
             </button>
-            <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
-              Pickygraph Workspace
-            </span>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', minWidth: 0, overflow: 'hidden' }}>
+              <span style={{ 
+                fontSize: '0.9rem', 
+                fontWeight: 700, 
+                color: 'var(--text-primary)', 
+                whiteSpace: 'nowrap', 
+                overflow: 'hidden', 
+                textOverflow: 'ellipsis' 
+              }}>
+                Pickygraph <span style={{ color: 'var(--text-secondary)', fontWeight: 500 }} className="workspace-subtext">Workspace</span>
+              </span>
+            </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--primary)', backgroundColor: 'rgba(44, 176, 212, 0.1)', padding: '0.25rem 0.6rem', borderRadius: '0.5rem', border: '1px solid var(--border)' }}>
+          {/* Right section: Tier Status Pill + Theme Switcher */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexShrink: 0 }}>
+            <span style={{ 
+              fontSize: '0.75rem', 
+              fontWeight: 700, 
+              color: 'var(--primary)', 
+              backgroundColor: 'rgba(44, 176, 212, 0.12)', 
+              padding: '0.3rem 0.65rem', 
+              borderRadius: '2rem', 
+              border: '1px solid rgba(44, 176, 212, 0.3)',
+              whiteSpace: 'nowrap',
+              letterSpacing: '0.01em'
+            }}>
               {getPackageName()}
             </span>
-            <button onClick={toggleTheme} style={{ color: 'var(--text-secondary)', background: 'transparent', border: 'none', cursor: 'pointer', padding: '0.5rem', borderRadius: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+
+            <button 
+              onClick={toggleTheme} 
+              style={{ 
+                color: 'var(--text-primary)', 
+                backgroundColor: 'var(--bg-elevated)', 
+                border: '1px solid var(--border)', 
+                cursor: 'pointer', 
+                width: '36px', 
+                height: '36px', 
+                borderRadius: '50%', 
+                display: 'flex', 
+                alignItems: 'center', 
+                justifyContent: 'center',
+                flexShrink: 0,
+                transition: 'all 0.2s ease',
+                boxShadow: '0 2px 8px rgba(0,0,0,0.1)'
+              }}
+              title={theme === 'dark' ? 'Ganti ke Mode Terang' : 'Ganti ke Mode Gelap'}
+            >
+              {theme === 'dark' ? <Sun size={18} color="#f59e0b" /> : <Moon size={18} color="var(--primary)" />}
             </button>
           </div>
         </header>

@@ -286,4 +286,8 @@ button {
   .dashboard-content-padding {
     padding: 1.25rem !important;
   }
+  
+  .workspace-subtext {
+    display: none;
+  }
 }
