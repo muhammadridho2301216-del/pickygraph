@@ -3,7 +3,7 @@
 import React, { useState, useCallback } from 'react';
 import { useAuth } from '../../../context/AuthContext';
 import { useModal } from '../../../context/ModalContext';
-import { Briefcase, Link as LinkIcon, Palette, MessageCircle, Loader2, Check, Crop as CropIcon, ZoomIn, X, Upload, Maximize2 } from 'lucide-react';
+import { Briefcase, Link as LinkIcon, Palette, MessageCircle, Loader2, Check, Crop as CropIcon, ZoomIn, X, Upload, Maximize2, Sun, Moon } from 'lucide-react';
 import Cropper from 'react-easy-crop';
 import { getCroppedImg } from '../../../lib/cropImage';
 
@@ -21,6 +21,7 @@ export default function EnterpriseClient() {
     custom_logo_size: user?.customLogoSize || 65
   });
   const [saving, setSaving] = useState(false);
+  const [previewLightMode, setPreviewLightMode] = useState(false);
 
   // Crop Modal States
   const [cropModalOpen, setCropModalOpen] = useState(false);
@@ -205,10 +206,32 @@ export default function EnterpriseClient() {
 
                   {/* Live Preview Box Header Mockup */}
                   <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px dashed var(--border)' }}>
-                    <p style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', marginBottom: '0.5rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                      Simulasi Realtime Header Galeri Klien:
-                    </p>
-                    <div style={{ backgroundColor: 'var(--bg-card)', padding: '0.75rem 1.25rem', borderRadius: '0.75rem', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', gap: '1rem', overflow: 'hidden' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
+                      <p style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-secondary)', margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                        Simulasi Realtime Header Galeri Klien:
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewLightMode(!previewLightMode)}
+                        className="btn-outline"
+                        style={{ padding: '0.25rem 0.65rem', fontSize: '0.75rem', display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
+                      >
+                        {previewLightMode ? <><Sun size={14} color="#f59e0b" /> Mode Terang Active</> : <><Moon size={14} color="#3b82f6" /> Mode Gelap Active</>}
+                      </button>
+                    </div>
+
+                    <div style={{
+                      backgroundColor: previewLightMode ? '#ffffff' : 'var(--bg-card)',
+                      color: previewLightMode ? '#0f172a' : 'var(--text-primary)',
+                      padding: '0.875rem 1.25rem',
+                      borderRadius: '0.75rem',
+                      border: previewLightMode ? '1px solid #e2e8f0' : '1px solid var(--border)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '1rem',
+                      overflow: 'hidden',
+                      transition: 'all 0.3s ease'
+                    }}>
                       <img
                         src={formData.custom_logo}
                         alt="Preview Logo"
@@ -217,12 +240,13 @@ export default function EnterpriseClient() {
                           maxHeight: '52px',
                           maxWidth: '220px',
                           width: 'auto',
-                          objectFit: 'contain'
+                          objectFit: 'contain',
+                          filter: previewLightMode ? 'drop-shadow(0px 1px 3px rgba(0, 0, 0, 0.7)) drop-shadow(0px 0px 1px rgba(0, 0, 0, 0.9))' : 'none'
                         }}
                       />
-                      <div style={{ borderLeft: '1px solid var(--border)', paddingLeft: '1rem' }}>
-                        <span style={{ fontSize: '0.85rem', fontWeight: 700, color: 'var(--text-primary)', display: 'block' }}>Judul Galeri Project</span>
-                        <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Klien: Nama Klien Anda</span>
+                      <div style={{ borderLeft: previewLightMode ? '1px solid #cbd5e1' : '1px solid var(--border)', paddingLeft: '1rem' }}>
+                        <span style={{ fontSize: '0.85rem', fontWeight: 700, color: previewLightMode ? '#0f172a' : 'var(--text-primary)', display: 'block' }}>Judul Galeri Project</span>
+                        <span style={{ fontSize: '0.75rem', color: previewLightMode ? '#64748b' : 'var(--text-secondary)' }}>Klien: Nama Klien Anda</span>
                       </div>
                     </div>
                   </div>
