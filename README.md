@@ -1,73 +1,33 @@
-# React + TypeScript + Vite
+# PickyGraph
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Beautiful, fast, and opinionated graph/profile web app built with Next.js + TypeScript.  
+PickyGraph provides user authentication, profile management, content pages (blog, docs, community), and utilities like image crop, PDF/ZIP export and QR codes — backed by a small, portable database client layer.
 
-Currently, two official plugins are available:
+Built for demos, prototypes, and small production deployments with Vercel/Turso (libSQL). Ideal if you want a modern Next.js App Router starter with auth, account flows, and polished UI components.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+Badges
+- Next 16 · React 19 · TypeScript
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Screenshot
+![PickyGraph](pickygraph.png)
 
-## Expanding the ESLint configuration
+## Highlights / Features
+- Next.js (App Router) + TypeScript: modern file-based routing in src/app
+- Authentication flows (login, register, verify-email, complete-profile)
+- Dashboard and public pages (blog, docs, community)
+- Email handling (nodemailer), JWT-based tokens, and OAuth-ready hooks
+- Database access via libSQL / Turso client (src/lib/turso.ts, @libsql/client)
+- Utility integrations: image cropping, QR code generation, HTML → PDF export
+- Small component library and layout system (src/components/*.tsx)
+- Theme, modal, and auth contexts for easy state management (src/context)
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+---
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Quick start (development)
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+1. Clone
+```bash
+git clone https://github.com/rfxvsl-lab/pickygraph.git
+cd pickygraph
