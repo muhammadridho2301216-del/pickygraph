@@ -58,19 +58,19 @@ export async function POST(req: Request) {
     try {
       if (process.env.SMTP_HOST) {
         await transporter.sendMail({
-          from: `"Pickygraph" <${process.env.SMTP_FROM || process.env.SMTP_USER}>`,
+          from: `"Favora.pics" <${process.env.SMTP_FROM || process.env.SMTP_USER}>`,
           to: email,
-          subject: 'Pemulihan Kata Sandi Pickygraph',
+          subject: 'Pemulihan Kata Sandi Favora.pics',
           html: `
             <div style="font-family: Arial, sans-serif; background-color: #f0f9ff; padding: 40px 20px; color: #0f172a;">
               <div style="max-width: 500px; margin: 0 auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.05); border: 1px solid rgba(28, 136, 168, 0.15);">
                 <div style="text-align: center; padding: 30px 20px; background-color: #040b10;">
-                  <img src="https://pickygraph.biz.id/pickygraph.png" alt="Pickygraph Logo" style="height: 40px; width: auto; object-fit: contain;">
+                  <div style="font-size: 26px; font-weight: 800; letter-spacing: -0.5px; color: #0c1a24; font-family: Arial, Helvetica, sans-serif;">favora<span style="font-size: 14px; font-weight: 600; color: #1585a7;">.pics</span></div>
                 </div>
                 <div style="padding: 40px 30px;">
                   <h2 style="margin-top: 0; font-size: 22px; color: #0f172a;">Pemulihan Kata Sandi</h2>
                   <p style="font-size: 15px; line-height: 1.6; color: #475569;">Halo <strong>${user.full_name}</strong>,</p>
-                  <p style="font-size: 15px; line-height: 1.6; color: #475569;">Kami menerima permintaan untuk mengatur ulang kata sandi akun Pickygraph Anda. Gunakan kode OTP berikut untuk melanjutkan proses:</p>
+                  <p style="font-size: 15px; line-height: 1.6; color: #475569;">Kami menerima permintaan untuk mengatur ulang kata sandi akun Favora.pics Anda. Gunakan kode OTP berikut untuk melanjutkan proses:</p>
                   
                   <div style="text-align: center; margin: 30px 0;">
                     <span style="display: inline-block; background-color: #e0f2fe; color: #1c88a8; font-size: 32px; font-weight: 800; letter-spacing: 8px; padding: 15px 30px; border-radius: 12px; border: 2px dashed #2CB0D4;">
@@ -81,7 +81,7 @@ export async function POST(req: Request) {
                   <p style="font-size: 13px; line-height: 1.5; color: #94a3b8; text-align: center;">Jika Anda tidak meminta pemulihan ini, abaikan email ini. Kode bersifat rahasia.</p>
                 </div>
                 <div style="background-color: #f8fafc; padding: 20px; text-align: center; border-top: 1px solid #f1f5f9;">
-                  <p style="margin: 0; font-size: 12px; color: #94a3b8;">&copy; ${new Date().getFullYear()} Pickygraph. Hak Cipta Dilindungi.</p>
+                  <p style="margin: 0; font-size: 12px; color: #94a3b8;">&copy; ${new Date().getFullYear()} Favora.pics. Hak Cipta Dilindungi.</p>
                 </div>
               </div>
             </div>

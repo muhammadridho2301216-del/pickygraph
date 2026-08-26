@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Camera, Loader2, ArrowLeft } from 'lucide-react';
 import ReCAPTCHA from 'react-google-recaptcha';
+import BrandLogo from '../../components/BrandLogo';
 
 export default function RegisterClient() {
   const [formData, setFormData] = useState({ fullName: '', studioName: '', email: '', password: '', phone: '' });
@@ -58,7 +59,7 @@ export default function RegisterClient() {
       if (!res.ok) throw new Error(data.error || 'Registration failed');
 
       if (data.requiresVerification) {
-        localStorage.setItem('pickygraph_verify_email', formData.email);
+        localStorage.setItem('favora_verify_email', formData.email);
         router.push('/verify-email');
       } else {
         router.push('/login');
@@ -71,14 +72,14 @@ export default function RegisterClient() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', position: 'relative' }}>
-      <Link href="/" style={{ position: 'absolute', top: '2rem', left: '2rem', color: 'var(--text-secondary)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 500, fontSize: '0.875rem', zIndex: 10 }}>
+    <div className="auth-shell">
+      <Link href="/" className="auth-back">
         <ArrowLeft size={16} /> Kembali ke Beranda
       </Link>
-      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="glass-panel" style={{ width: '100%', maxWidth: '450px', padding: '3rem 2rem', borderRadius: '1.5rem' }}>
+      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="glass-panel auth-card auth-card-lg">
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
-            <img src="/pickygraph.png" alt="Galeri Klien Fotografer - Aplikasi Seleksi Foto - Client Proofing Web" className="logo-img" style={{ height: '48px', width: 'auto' }} />
+          <Link href="/" aria-label="Favora.pics — beranda" style={{ display: 'inline-flex', justifyContent: 'center', marginBottom: '1rem' }}>
+            <BrandLogo size={26} speed={1.7} />
           </Link>
           <h1 style={{ fontSize: '1.5rem' }}>Buat Akun Studio</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Mulai dengan 2 project gratis</p>
@@ -87,7 +88,7 @@ export default function RegisterClient() {
         {error && <div style={{ backgroundColor: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', padding: '0.75rem', borderRadius: '0.5rem', marginBottom: '1.5rem', fontSize: '0.875rem', border: '1px solid rgba(239, 68, 68, 0.2)' }}>{error}</div>}
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div className="form-grid-2">
             <div>
               <label style={{ display: 'block', fontSize: '0.875rem', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>Nama Lengkap *</label>
               <input required value={formData.fullName} onChange={e => setFormData({...formData, fullName: e.target.value})} style={{ width: '100%', padding: '0.75rem 1rem', borderRadius: '0.75rem', backgroundColor: 'var(--bg-dark)', border: '1px solid var(--border)', color: 'var(--text-primary)', outline: 'none' }} />
@@ -114,7 +115,7 @@ export default function RegisterClient() {
             <input type="password" required value={formData.password} onChange={e => setFormData({...formData, password: e.target.value})} style={{ width: '100%', padding: '0.75rem 1rem', borderRadius: '0.75rem', backgroundColor: 'var(--bg-dark)', border: '1px solid var(--border)', color: 'var(--text-primary)', outline: 'none' }} />
           </div>
 
-          <div style={{ display: 'flex', justifyContent: 'center', marginTop: '0.5rem' }}>
+          <div className="recaptcha-wrap" style={{ marginTop: '0.5rem' }}>
             <ReCAPTCHA
               sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'}
               onChange={(token) => setCaptchaToken(token)}

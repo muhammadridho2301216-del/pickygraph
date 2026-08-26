@@ -5,7 +5,7 @@ import Link from 'next/link';
 import InteractiveTutorial from './InteractiveTutorial';
 
 export const metadata: Metadata = {
-  title: 'Dokumentasi & Panduan | Pickygraph',
+  title: 'Dokumentasi & Panduan | Favora.pics',
 };
 
 export const revalidate = 60; // 1 minute
@@ -22,7 +22,7 @@ export default async function DocsPage() {
     <PublicLayout>
       <div style={{ padding: '6rem 2rem', maxWidth: '1000px', margin: '0 auto', width: '100%', minHeight: '60vh' }}>
         <h1 style={{ fontSize: '3rem', marginBottom: '1.5rem', fontWeight: 800, textAlign: 'center' }}>Pusat Bantuan & Panduan</h1>
-        <p style={{ color: 'var(--text-secondary)', fontSize: '1.125rem', marginBottom: '4rem', textAlign: 'center' }}>Pelajari cara menggunakan fitur Pickygraph untuk mengoptimalkan alur kerja fotografi Anda.</p>
+        <p style={{ color: 'var(--text-secondary)', fontSize: '1.125rem', marginBottom: '4rem', textAlign: 'center' }}>Pelajari cara menggunakan fitur Favora.pics untuk mengoptimalkan alur kerja fotografi Anda.</p>
         
         <InteractiveTutorial />
 

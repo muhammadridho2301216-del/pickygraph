@@ -2,19 +2,19 @@ import { Metadata } from 'next';
 import PublicLayout from '../../components/PublicLayout';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy - Pickygraph',
+  title: 'Privacy Policy - Favora.pics',
 };
 
 export default function PrivacyPage() {
   return (
     <PublicLayout>
-      <div style={{ padding: '6rem 2rem', maxWidth: '800px', margin: '0 auto', width: '100%', minHeight: '60vh' }}>
+      <div className="page-narrow">
         <h1 style={{ fontSize: '3rem', marginBottom: '1rem', fontWeight: 800 }}>Privacy Policy</h1>
         <p style={{ color: 'var(--text-secondary)', marginBottom: '3rem' }}>Pembaruan Terakhir: 15 Juni 2026</p>
         
-        <div className="glass-panel" style={{ padding: '3rem', borderRadius: '1.5rem', fontSize: '1rem', lineHeight: 1.8, color: 'var(--text-primary)' }}>
+        <div className="glass-panel prose-panel" style={{ fontSize: '1rem', lineHeight: 1.8, color: 'var(--text-primary)' }}>
           <p style={{ marginBottom: '2rem', color: 'var(--text-secondary)' }}>
-            Kebijakan Privasi ini menjelaskan bagaimana Pickygraph mengumpulkan, menggunakan, dan melindungi informasi pribadi Anda saat menggunakan platform kami.
+            Kebijakan Privasi ini menjelaskan bagaimana Favora.pics mengumpulkan, menggunakan, dan melindungi informasi pribadi Anda saat menggunakan platform kami.
           </p>
 
           <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>1. Informasi yang Kami Kumpulkan</h2>
@@ -29,7 +29,7 @@ export default function PrivacyPage() {
 
           <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>3. Data Klien Anda</h2>
           <p style={{ marginBottom: '2rem', color: 'var(--text-secondary)' }}>
-            Pickygraph tidak menyimpan foto-foto resolusi tinggi milik klien Anda. Foto tetap berada di server Google Drive Anda sendiri. Kami hanya menyimpan daftar nama file yang disukai (di-love) atau dipilih oleh klien Anda ke dalam basis data kami.
+            Favora.pics tidak menyimpan foto-foto resolusi tinggi milik klien Anda. Foto tetap berada di server Google Drive Anda sendiri. Kami hanya menyimpan daftar nama file yang disukai (di-love) atau dipilih oleh klien Anda ke dalam basis data kami.
           </p>
 
           <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem' }}>4. Hak Anda</h2>

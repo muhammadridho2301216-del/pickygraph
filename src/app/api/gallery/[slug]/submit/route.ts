@@ -75,9 +75,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               to: pushToken,
-              title: '✅ Pickygraph Selesai',
+              title: '✅ Favora.pics Selesai',
               body: `Klien ${clientName || 'Anda'} telah selesai memilih ${selections.length} foto!`,
-              data: { type: 'pickygraph', projectId }
+              data: { type: 'favora', projectId }
             })
           }).catch(() => {}); // ignore push notification errors
         }

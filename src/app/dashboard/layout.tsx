@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import DashboardClientLayout from './DashboardClientLayout';
 
 export const metadata: Metadata = {
-  title: 'Dashboard - Pickygraph',
+  title: 'Dashboard - Favora.pics',
   robots: {
     index: false,
     follow: false,

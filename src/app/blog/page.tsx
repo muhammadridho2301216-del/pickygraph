@@ -4,7 +4,7 @@ import { getDbClient } from '../../lib/db';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Blog & Artikel | Pickygraph',
+  title: 'Blog & Artikel | Favora.pics',
 };
 
 export const revalidate = 60;

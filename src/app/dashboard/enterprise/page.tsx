@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import EnterpriseClient from './EnterpriseClient';
 
 export const metadata: Metadata = {
-  title: 'Pickygraph Enterprise | White-label Studio',
+  title: 'Favora.pics Enterprise | White-label Studio',
 };
 
 export default function EnterprisePage() {

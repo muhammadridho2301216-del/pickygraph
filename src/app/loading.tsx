@@ -33,7 +33,7 @@ export default function Loading() {
         transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
         style={{ fontSize: '1.125rem', fontWeight: 600, letterSpacing: '0.05em', color: 'var(--text-secondary)' }}
       >
-        Pickygraph is loading...
+        Favora.pics is loading...
       </motion.div>
     </div>
   );

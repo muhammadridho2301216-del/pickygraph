@@ -140,7 +140,7 @@ export default function ProjectDetailClient({ id }: { id: string }) {
         <ArrowLeft size={20} /> Kembali ke Project Saya
       </Link>
 
-      <div className="glass-panel" style={{ padding: '2rem', borderRadius: '1.5rem', marginBottom: '2rem' }}>
+      <div className="glass-panel" style={{ padding: 'clamp(1.1rem, 3.5vw, 2rem)', borderRadius: '1.5rem', marginBottom: '2rem' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1rem' }}>
           <div>
             <h1 style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>{project.title}</h1>

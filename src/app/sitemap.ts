@@ -2,7 +2,7 @@ import { MetadataRoute } from 'next';
 import { getDbClient } from '../lib/db';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://pickygraph.biz.id';
+  const baseUrl = 'https://favora.pics';
   const client = getDbClient();
   
   let blogs: any[] = [];

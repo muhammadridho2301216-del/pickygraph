@@ -242,7 +242,7 @@ export default function UpgradeClient() {
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', backgroundColor: 'rgba(44, 176, 212, 0.1)', padding: '0.35rem 1rem', borderRadius: '2rem', border: '1px solid var(--border)', fontSize: '0.85rem', color: 'var(--primary)', fontWeight: 600, marginBottom: '0.75rem' }}>
           Pilih Paket Sesuai Kebutuhan Studio Anda
         </div>
-        <h1 style={{ fontSize: '2.25rem', fontWeight: 800, marginBottom: '0.5rem' }}>Upgrade Paket Pickygraph</h1>
+        <h1 style={{ fontSize: '2.25rem', fontWeight: 800, marginBottom: '0.5rem' }}>Upgrade Paket Favora.pics</h1>
         <p style={{ color: 'var(--text-secondary)', fontSize: '1rem' }}>Status saat ini: {getStatusText()}</p>
       </div>
 

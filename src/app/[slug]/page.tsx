@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import ClientGalleryClient from './ClientGalleryClient';
 
 export const metadata: Metadata = {
-  title: 'Client Gallery - Pickygraph',
+  title: 'Client Gallery - Favora.pics',
   robots: {
     index: false,
     follow: false,

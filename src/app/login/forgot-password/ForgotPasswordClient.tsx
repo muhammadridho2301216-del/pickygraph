@@ -82,14 +82,14 @@ export default function ForgotPasswordClient() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', position: 'relative' }}>
-      <Link href="/login" style={{ position: 'absolute', top: '2rem', left: '2rem', color: 'var(--text-secondary)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 500, fontSize: '0.875rem', zIndex: 10 }}>
+    <div className="auth-shell">
+      <Link href="/login" className="auth-back">
         <ArrowLeft size={16} /> Kembali ke Login
       </Link>
-      
-      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="glass-panel" style={{ width: '100%', maxWidth: '400px', padding: '3rem 2rem', borderRadius: '1.5rem' }}>
+
+      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="glass-panel auth-card">
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <img src="/pickygraph.png" alt="Galeri Klien Fotografer - Aplikasi Seleksi Foto - Client Proofing Web" className="logo-img" style={{ height: '48px', width: 'auto', marginBottom: '1rem' }} />
+          <img src="/favora-logo.svg" alt="Favora.pics - Client Proofing Web" className="logo-img" style={{ height: '48px', width: 'auto', marginBottom: '1rem' }} />
           <h1 style={{ fontSize: '1.5rem' }}>{step === 1 ? 'Pemulihan Kata Sandi' : 'Reset Kata Sandi'}</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>
             {step === 1 ? 'Masukkan email yang terdaftar pada akun Anda.' : 'Masukkan kode OTP dan kata sandi baru Anda.'}
@@ -105,7 +105,7 @@ export default function ForgotPasswordClient() {
               <label style={{ display: 'block', fontSize: '0.875rem', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>Email</label>
               <input type="email" required value={email} onChange={e => setEmail(e.target.value)} style={{ width: '100%', padding: '0.75rem 1rem', borderRadius: '0.75rem', backgroundColor: 'var(--bg-dark)', border: '1px solid var(--border)', color: 'var(--text-primary)', outline: 'none' }} />
             </div>
-            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '0.5rem' }}>
+            <div className="recaptcha-wrap" style={{ marginTop: '0.5rem' }}>
               <ReCAPTCHA
                 sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'}
                 onChange={(token) => setCaptchaToken(token)}

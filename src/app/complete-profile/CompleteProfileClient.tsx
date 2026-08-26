@@ -48,10 +48,10 @@ export default function CompleteProfileClient({ initialName, email, tempToken }:
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', backgroundColor: 'var(--bg-dark)' }}>
-      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="glass-panel" style={{ width: '100%', maxWidth: '500px', padding: '3rem 2rem', borderRadius: '1.5rem', border: '1px solid var(--border)' }}>
+    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem', backgroundColor: 'var(--bg-dark)' }}>
+      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="glass-panel auth-card auth-card-lg" style={{ border: '1px solid var(--border)' }}>
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <img src="/pickygraph.png" alt="Pickygraph Logo" style={{ height: '48px', width: 'auto', marginBottom: '1rem' }} />
+          <img src="/favora-logo.svg" alt="Favora.pics Logo" className="logo-img" style={{ height: '48px', width: 'auto', marginBottom: '1rem' }} />
           <h1 style={{ fontSize: '1.5rem', fontWeight: 800 }}>Lengkapi Profil Anda</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Anda login sebagai <strong>{email}</strong></p>
         </div>
@@ -60,7 +60,7 @@ export default function CompleteProfileClient({ initialName, email, tempToken }:
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '1rem' }}>
             <div>
               <label style={{ display: 'block', fontSize: '0.875rem', marginBottom: '0.5rem', color: 'var(--text-secondary)' }}>Nama Lengkap *</label>
               <input required value={formData.fullName} onChange={e => setFormData({...formData, fullName: e.target.value})} style={{ width: '100%', padding: '0.75rem 1rem', borderRadius: '0.75rem', backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border)', color: 'var(--text-primary)', outline: 'none' }} />

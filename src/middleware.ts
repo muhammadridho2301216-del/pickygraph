@@ -23,7 +23,7 @@ export function middleware(req: NextRequest) {
   // Clean up port for localhost or other local testing
   hostname = hostname.replace(/:\d+$/, '');
 
-  const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'pickygraph.biz.id';
+  const rootDomain = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'favora.pics';
 
   // Determine if it's a custom domain
   const isCustomDomain = 

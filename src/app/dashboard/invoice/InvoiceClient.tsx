@@ -45,7 +45,7 @@ export default function InvoiceClient() {
   const getFileName = () => {
     const invId = getInvoiceId();
     const userName = (invoice?.full_name || 'User').replace(/\s+/g, '_');
-    return `${invId} - PICKYGRAPH - ${userName}`;
+    return `${invId} - FAVORA.PICS - ${userName}`;
   };
 
   const formatDate = (dateStr: string) => {
@@ -158,7 +158,7 @@ export default function InvoiceClient() {
         {/* Header Bar */}
         <div style={{ background: 'linear-gradient(135deg, #1a1a2e, #16213e)', padding: '2rem 2.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <img src="/pickygraph.png" alt="Pickygraph" style={{ height: '36px', width: 'auto' }} />
+            <span style={{ fontSize: '22px', fontWeight: 800, letterSpacing: '-0.5px', color: '#1a1a2e', fontFamily: "'Plus Jakarta Sans', Arial, sans-serif", lineHeight: 1 }}>favora<span style={{ fontSize: '12px', fontWeight: 600, color: '#1585a7' }}>.pics</span></span>
           </div>
           <div style={{ textAlign: 'right' }}>
             <div style={{ color: '#2cb0d4', fontSize: '1.5rem', fontWeight: 800, letterSpacing: '0.05em' }}>INVOICE</div>
@@ -167,13 +167,13 @@ export default function InvoiceClient() {
         </div>
 
         {/* Body */}
-        <div style={{ padding: '2.5rem' }}>
+        <div style={{ padding: 'clamp(1.25rem, 5vw, 2.5rem)' }}>
           {/* Company & Customer Info */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginBottom: '2.5rem' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 'clamp(1rem, 4vw, 2rem)', marginBottom: '2.5rem' }}>
             {/* Company */}
             <div>
               <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: '#9ca3af', marginBottom: '0.75rem', fontWeight: 600 }}>Dari</div>
-              <div style={{ fontWeight: 700, fontSize: '1rem', marginBottom: '0.25rem', color: '#1a1a2e' }}>PICKYGRAPH</div>
+              <div style={{ fontWeight: 700, fontSize: '1rem', marginBottom: '0.25rem', color: '#1a1a2e' }}>FAVORA.PICS</div>
               <div style={{ fontSize: '0.85rem', color: '#6b7280', lineHeight: 1.8 }}>
                 Kota Malang<br />
                 email@rfx.web.id<br />
@@ -257,10 +257,10 @@ export default function InvoiceClient() {
           <div style={{ height: '1px', background: 'linear-gradient(90deg, #e5e7eb, #d1d5db, #e5e7eb)', marginBottom: '2rem' }} />
 
           {/* Thank You + Signature */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', alignItems: 'flex-end' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 'clamp(1rem, 4vw, 2rem)', alignItems: 'flex-end' }}>
             <div>
               <p style={{ fontSize: '0.95rem', color: '#374151', lineHeight: 1.6, marginBottom: '0.5rem' }}>
-                Terima kasih telah mempercayakan kebutuhan galeri foto Anda kepada <strong>Pickygraph</strong>. Kami berkomitmen memberikan layanan terbaik untuk Anda.
+                Terima kasih telah mempercayakan kebutuhan galeri foto Anda kepada <strong>Favora.pics</strong>. Kami berkomitmen memberikan layanan terbaik untuk Anda.
               </p>
             </div>
             <div style={{ textAlign: 'right' }}>
@@ -268,14 +268,14 @@ export default function InvoiceClient() {
                 RFXVISUAL
               </div>
               <div style={{ width: '120px', height: '1px', background: '#1a1a2e', marginLeft: 'auto', marginBottom: '0.5rem' }} />
-              <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>Pemilik Pickygraph</div>
+              <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>Pemilik Favora.pics</div>
             </div>
           </div>
         </div>
 
         {/* Footer */}
         <div style={{ background: '#f9fafb', padding: '1rem 2.5rem', borderTop: '1px solid #e5e7eb', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontSize: '0.7rem', color: '#9ca3af' }}>Invoice by Pickygraph</span>
+          <span style={{ fontSize: '0.7rem', color: '#9ca3af' }}>Invoice by Favora.pics</span>
           <span style={{ fontSize: '0.7rem', color: '#9ca3af' }}>{getInvoiceId()}</span>
         </div>
       </div>

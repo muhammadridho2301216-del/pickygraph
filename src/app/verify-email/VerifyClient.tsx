@@ -16,7 +16,7 @@ export default function VerifyClient() {
 
   useEffect(() => {
     // get email from localstorage if possible, or force them to input it
-    const savedEmail = localStorage.getItem('pickygraph_verify_email');
+    const savedEmail = localStorage.getItem('favora_verify_email');
     if (savedEmail) {
       setEmail(savedEmail);
     }
@@ -38,7 +38,7 @@ export default function VerifyClient() {
       if (!res.ok) throw new Error(data.error || 'Gagal memverifikasi kode');
 
       showAlert('Berhasil', 'Email Anda telah diverifikasi. Silakan login.', 'success');
-      localStorage.removeItem('pickygraph_verify_email');
+      localStorage.removeItem('favora_verify_email');
       router.push('/login');
     } catch (err: any) {
       setError(err.message);
@@ -49,7 +49,7 @@ export default function VerifyClient() {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', backgroundColor: 'var(--bg-dark)', padding: '1rem' }}>
-      <div className="glass-panel" style={{ width: '100%', maxWidth: '400px', padding: '2.5rem', borderRadius: '1.5rem', textAlign: 'center' }}>
+      <div className="glass-panel auth-card" style={{ textAlign: 'center' }}>
         <h1 style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>Verifikasi Email</h1>
         <p style={{ color: 'var(--text-secondary)', marginBottom: '2rem', fontSize: '0.875rem' }}>
           Kami telah mengirimkan 6 digit kode OTP ke email Anda. Masukkan kode tersebut di bawah ini.

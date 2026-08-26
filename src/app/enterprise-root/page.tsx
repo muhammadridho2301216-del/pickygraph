@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Portfolio - Powered by Pickygraph',
+  title: 'Portfolio - Powered by Favora.pics',
   robots: {
     index: false,
     follow: false,
@@ -19,8 +19,8 @@ export default async function EnterpriseRootPage({ searchParams }: { searchParam
       <div className="min-h-screen bg-neutral-50 flex flex-col items-center justify-center p-4">
         <h1 className="text-2xl font-bold text-neutral-800 mb-2">Domain Tidak Valid</h1>
         <p className="text-neutral-500 mb-6">Domain ini tidak dikenali oleh sistem.</p>
-        <Link href="https://pickygraph.biz.id" className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
-          Kembali ke Pickygraph
+        <Link href="https://favora.pics" className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+          Kembali ke Favora.pics
         </Link>
       </div>
     );
@@ -37,8 +37,8 @@ export default async function EnterpriseRootPage({ searchParams }: { searchParam
       <div className="min-h-screen bg-neutral-50 flex flex-col items-center justify-center p-4">
         <h1 className="text-2xl font-bold text-neutral-800 mb-2">Domain Belum Dikonfigurasi</h1>
         <p className="text-neutral-500 mb-6">Domain {domain} belum terhubung ke akun Enterprise manapun.</p>
-        <Link href="https://pickygraph.biz.id" className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
-          Beranda Pickygraph
+        <Link href="https://favora.pics" className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+          Beranda Favora.pics
         </Link>
       </div>
     );
@@ -64,9 +64,9 @@ export default async function EnterpriseRootPage({ searchParams }: { searchParam
       </p>
 
       <div className="flex flex-col items-center space-y-4">
-        <p className="text-sm text-neutral-400">Powered by Pickygraph</p>
-        <Link href="https://pickygraph.biz.id" className="px-6 py-2 border border-neutral-200 text-neutral-600 rounded-lg hover:bg-neutral-50 transition">
-          Kunjungi Beranda Pickygraph
+        <p className="text-sm text-neutral-400">Powered by Favora.pics</p>
+        <Link href="https://favora.pics" className="px-6 py-2 border border-neutral-200 text-neutral-600 rounded-lg hover:bg-neutral-50 transition">
+          Kunjungi Beranda Favora.pics
         </Link>
       </div>
     </div>

@@ -8,6 +8,7 @@ import { useModal } from '../../context/ModalContext';
 import { useRouter } from 'next/navigation';
 import { Camera, Loader2, ArrowLeft } from 'lucide-react';
 import ReCAPTCHA from 'react-google-recaptcha';
+import BrandLogo from '../../components/BrandLogo';
 
 export default function LoginClient() {
   const [email, setEmail] = useState('');
@@ -40,7 +41,7 @@ export default function LoginClient() {
       const data = await res.json();
       if (!res.ok) {
         if (data.error === 'USER_NOT_VERIFIED') {
-          localStorage.setItem('pickygraph_verify_email', email);
+          localStorage.setItem('favora_verify_email', email);
           showAlert('Verifikasi Email', data.message, 'warning');
           router.push('/verify-email');
           return;
@@ -58,14 +59,14 @@ export default function LoginClient() {
   };
 
   return (
-    <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', position: 'relative' }}>
-      <Link href="/" style={{ position: 'absolute', top: '2rem', left: '2rem', color: 'var(--text-secondary)', textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 500, fontSize: '0.875rem', zIndex: 10 }}>
+    <div className="auth-shell">
+      <Link href="/" className="auth-back">
         <ArrowLeft size={16} /> Kembali ke Beranda
       </Link>
-      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="glass-panel" style={{ width: '100%', maxWidth: '400px', padding: '3rem 2rem', borderRadius: '1.5rem' }}>
+      <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="glass-panel auth-card">
         <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
-          <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', marginBottom: '1rem' }}>
-            <img src="/pickygraph.png" alt="Galeri Klien Fotografer - Aplikasi Seleksi Foto - Client Proofing Web" className="logo-img" style={{ height: '48px', width: 'auto' }} />
+          <Link href="/" aria-label="Favora.pics — beranda" style={{ display: 'inline-flex', justifyContent: 'center', marginBottom: '1rem' }}>
+            <BrandLogo size={26} speed={1.7} />
           </Link>
           <h1 style={{ fontSize: '1.5rem' }}>Selamat Datang Kembali</h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Masuk untuk kelola project Anda</p>
@@ -94,7 +95,7 @@ export default function LoginClient() {
             </Link>
           </div>
           
-          <div style={{ display: 'flex', justifyContent: 'center' }}>
+          <div className="recaptcha-wrap">
             <ReCAPTCHA
               sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'}
               onChange={(token) => setCaptchaToken(token)}

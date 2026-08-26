@@ -146,7 +146,7 @@ export default function EnterpriseClient() {
       <div style={{ maxWidth: '850px', margin: '0 auto' }}>
         <h1 style={{ fontSize: '2.25rem', marginBottom: '2rem', fontWeight: 800 }}>Konfigurasi <span style={{ color: 'var(--primary)' }}>Enterprise</span></h1>
 
-        <div className="glass-panel" style={{ padding: '2rem', borderRadius: '1.25rem' }}>
+        <div className="glass-panel" style={{ padding: 'clamp(1.1rem, 3.5vw, 2rem)', borderRadius: '1.25rem' }}>
           <form onSubmit={saveSettings} style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
 
             {/* Custom Logo Section */}
@@ -155,7 +155,7 @@ export default function EnterpriseClient() {
                 <Palette size={20} color="var(--primary)" /> Logo Kustom Studio
               </h3>
               <p style={{ color: 'var(--text-secondary)', marginBottom: '1.25rem', fontSize: '0.875rem' }}>
-                Logo ini akan menggantikan logo Pickygraph di semua galeri klien Anda. Ukuran layout menyesuaikan proporsi asli logo Anda secara fleksibel.
+                Logo ini akan menggantikan logo Favora.pics di semua galeri klien Anda. Ukuran layout menyesuaikan proporsi asli logo Anda secara fleksibel.
               </p>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem', flexWrap: 'wrap' }}>
@@ -409,7 +409,7 @@ export default function EnterpriseClient() {
     );
   }
 
-  const waText = encodeURIComponent(`Halo Admin Pickygraph, 
+  const waText = encodeURIComponent(`Halo Admin Favora.pics, 
 Saya tertarik upgrade ke paket Enterprise "Terima Beres".
 
 Berikut data akun saya:
@@ -422,11 +422,11 @@ Mohon panduannya untuk proses pembayaran. Terima kasih!`);
   return (
     <div style={{ maxWidth: '800px', margin: '0 auto' }}>
       <div style={{ marginBottom: '2rem', textAlign: 'center' }}>
-        <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem', fontWeight: 800 }}>Pickygraph <span style={{ color: 'var(--primary)' }}>Enterprise</span></h1>
+        <h1 style={{ fontSize: '2.5rem', marginBottom: '0.5rem', fontWeight: 800 }}>Favora.pics <span style={{ color: 'var(--primary)' }}>Enterprise</span></h1>
         <p style={{ color: 'var(--text-secondary)', fontSize: '1.125rem' }}>Bawa profesionalisme studio Anda ke level selanjutnya dengan layanan "Terima Beres".</p>
       </div>
 
-      <div className="glass-panel" style={{ padding: '2.5rem', borderRadius: '1.5rem', marginBottom: '2rem' }}>
+      <div className="glass-panel" style={{ padding: 'clamp(1.25rem, 5vw, 2.5rem)', borderRadius: '1.5rem', marginBottom: '2rem' }}>
         <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <Briefcase color="var(--primary)" /> Apa itu Enterprise "Terima Beres"?
         </h2>
@@ -445,7 +445,7 @@ Mohon panduannya untuk proses pembayaran. Terima kasih!`);
           <div style={{ padding: '1.5rem', backgroundColor: 'var(--bg-elevated)', borderRadius: '1rem', border: '1px solid var(--border)' }}>
             <Palette size={32} color="var(--primary)" style={{ marginBottom: '1rem' }} />
             <h4 style={{ fontSize: '1.125rem', marginBottom: '0.5rem' }}>Custom Logo dengan Fitur Crop</h4>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Logo Pickygraph akan digantikan oleh logo studio Anda yang dapat dipotong & diatur ukurannya dengan presisi.</p>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem' }}>Logo Favora.pics akan digantikan oleh logo studio Anda yang dapat dipotong & diatur ukurannya dengan presisi.</p>
           </div>
         </div>
       </div>

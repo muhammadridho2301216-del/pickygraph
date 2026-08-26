@@ -7,6 +7,6 @@ export default function robots(): MetadataRoute.Robots {
       allow: ['/', '/blog', '/blog/'],
       disallow: ['/dashboard', '/dashboard/', '/login', '/register', '/api', '/api/', '/*?*'],
     },
-    sitemap: 'https://pickygraph.biz.id/sitemap.xml',
+    sitemap: 'https://favora.pics/sitemap.xml',
   };
 }

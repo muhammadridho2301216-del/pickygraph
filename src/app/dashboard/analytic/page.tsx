@@ -37,11 +37,11 @@ export default function AnalyticPage() {
     <div>
       <div style={{ marginBottom: '2rem' }}>
         <h1 style={{ fontSize: '2rem', marginBottom: '0.5rem' }}>Analitik</h1>
-        <p style={{ color: 'var(--text-secondary)' }}>Ringkasan performa akun Pickygraph Anda.</p>
+        <p style={{ color: 'var(--text-secondary)' }}>Ringkasan performa akun Favora.pics Anda.</p>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '1.5rem' }}>
-        <div className="glass-panel" style={{ padding: '2rem', borderRadius: '1rem', display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
+        <div className="glass-panel" style={{ padding: 'clamp(1.1rem, 3.5vw, 2rem)', borderRadius: '1rem', display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
           <div style={{ padding: '1rem', backgroundColor: 'rgba(44, 176, 212, 0.1)', borderRadius: '1rem', color: 'var(--primary)' }}>
             <BarChart3 size={32} />
           </div>
@@ -51,7 +51,7 @@ export default function AnalyticPage() {
           </div>
         </div>
 
-        <div className="glass-panel" style={{ padding: '2rem', borderRadius: '1rem', display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
+        <div className="glass-panel" style={{ padding: 'clamp(1.1rem, 3.5vw, 2rem)', borderRadius: '1rem', display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
           <div style={{ padding: '1rem', backgroundColor: 'rgba(16, 185, 129, 0.1)', borderRadius: '1rem', color: '#10b981' }}>
             <Users size={32} />
           </div>
@@ -61,7 +61,7 @@ export default function AnalyticPage() {
           </div>
         </div>
 
-        <div className="glass-panel" style={{ padding: '2rem', borderRadius: '1rem', display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
+        <div className="glass-panel" style={{ padding: 'clamp(1.1rem, 3.5vw, 2rem)', borderRadius: '1rem', display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
           <div style={{ padding: '1rem', backgroundColor: 'rgba(245, 158, 11, 0.1)', borderRadius: '1rem', color: '#f59e0b' }}>
             <ImageIcon size={32} />
           </div>

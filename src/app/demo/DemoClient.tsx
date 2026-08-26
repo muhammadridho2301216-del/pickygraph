@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Heart, Check, X, Loader2, Sun, Moon } from 'lucide-react';
+import { Heart, Check, X, Loader2, Sun, Moon, Eye, LayoutGrid } from 'lucide-react';
 import { useModal } from '../../context/ModalContext';
+import BrandMark from '../../components/BrandMark';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 
@@ -112,83 +113,83 @@ export default function DemoClient() {
         </Link>
       </div>
 
-      <header className="glass-panel" style={{ padding: '1rem 2rem', position: 'sticky', top: 0, zIndex: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem', borderRadius: 0, borderTop: 'none', borderLeft: 'none', borderRight: 'none' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-          <div style={{ width: '40px', height: '40px', borderRadius: '0.5rem', backgroundColor: 'var(--bg-elevated)', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-            <span style={{ fontSize: '1.25rem', fontWeight: 'black', color: 'var(--text-primary)' }}>P</span>
+      <header className="glass-panel gallery-header">
+        <div className="gallery-brand">
+          <BrandMark size={20} light={!isLightMode} />
+          <div className="gallery-title-block">
+            <h1 className="gallery-title">{project.title}</h1>
+            <p className="gallery-subtitle">untuk {project.client_name}</p>
           </div>
-          <div>
-            <h1 style={{ fontSize: '1.25rem', margin: 0, fontWeight: 'bold' }}>{project.title}</h1>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', margin: 0 }}>Klien: {project.client_name}</p>
-          </div>
-          <button 
-            onClick={() => setIsLightMode(!isLightMode)} 
-            style={{ padding: '0.5rem', borderRadius: '50%', backgroundColor: 'var(--bg-elevated)', color: 'var(--text-primary)', border: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexShrink: 0 }}>
+          {isLocked && <span className="status-chip success">Terkirim</span>}
+          <button
+            onClick={() => setIsLightMode(!isLightMode)}
+            className="theme-toggle-btn"
+            aria-label="Ganti mode terang/gelap"
           >
-            {isLightMode ? <Moon size={18} /> : <Sun size={18} />}
+            {isLightMode ? <Moon size={16} /> : <Sun size={16} />}
           </button>
         </div>
+      </header>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-          <div style={{ textAlign: 'right' }}>
-            <p style={{ fontWeight: 'bold', margin: 0, color: 'var(--text-primary)' }}>{selectedCount} / {project.selection_limit} Terpilih</p>
-            {isLocked && <p style={{ fontSize: '0.75rem', color: '#10b981', fontWeight: 'bold', margin: 0 }}>Terkunci (Selesai)</p>}
+      {/* Floating action dock */}
+      <div className="glass-panel-elevated gallery-dock">
+        <div className="dock-counter">
+          <span className="dock-count">
+            {selectedCount}<span className="dock-limit">/{project.selection_limit}</span>
+          </span>
+          <div className="dock-progress-track">
+            <div
+              className="dock-progress-fill"
+              style={{ width: `${Math.min(100, (selectedCount / project.selection_limit) * 100)}%` }}
+            />
           </div>
-          
-          {isLocked ? (
-            <button 
-              className="btn-outline" 
-              style={{ padding: '0.5rem 1rem', display: 'flex', alignItems: 'center', fontSize: '0.875rem' }}
-              onClick={requestRevision}
+        </div>
+
+        {isLocked ? (
+          <button
+            className="btn-outline dock-btn"
+            onClick={requestRevision}
+            disabled={submitting}
+          >
+            Minta Revisi
+          </button>
+        ) : (
+          <>
+            {viewMode === 'grid' && selectedCount > 0 && (
+              <button className="btn-outline dock-btn" onClick={() => setViewMode('review')}>
+                <Eye size={16} /> Tinjau
+              </button>
+            )}
+            {viewMode === 'review' && (
+              <button className="btn-outline dock-btn" onClick={() => setViewMode('grid')}>
+                <LayoutGrid size={16} /> Pilih
+              </button>
+            )}
+            <button
+              className="btn-primary dock-btn"
+              style={{ opacity: submitting ? 0.5 : 1 }}
+              onClick={() => {
+                if (selectedCount === 0) {
+                  showAlert('Perhatian', 'Anda belum memilih foto sama sekali.', 'warning');
+                  return;
+                }
+                if (viewMode === 'grid') {
+                  setShowWarningModal(true);
+                } else {
+                  submitSelections();
+                }
+              }}
               disabled={submitting}
             >
-              Simulasikan Minta Revisi
+              {submitting ? <Loader2 className="animate-spin" size={16} /> : <Check size={16} />}
+              Kirim
             </button>
-          ) : (
-            <>
-              {viewMode === 'grid' && selectedCount > 0 && (
-                <button 
-                  className="btn-outline" 
-                  style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 1rem', fontSize: '0.875rem' }}
-                  onClick={() => setViewMode('review')}
-                >
-                  Tinjau Foto
-                </button>
-              )}
-              
-              {viewMode === 'review' && (
-                <button 
-                  className="btn-outline" 
-                  style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 1rem', fontSize: '0.875rem' }}
-                  onClick={() => setViewMode('grid')}
-                >
-                  Kembali Memilih
-                </button>
-              )}
-
-              <button 
-                className="btn-primary" 
-                style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem 1rem', fontSize: '0.875rem', opacity: submitting ? 0.5 : 1 }}
-                onClick={() => {
-                  if (selectedCount === 0) {
-                    showAlert('Perhatian', 'Anda belum memilih foto sama sekali.', 'warning');
-                    return;
-                  }
-                  if (viewMode === 'grid') {
-                    setShowWarningModal(true);
-                  } else {
-                    submitSelections();
-                  }
-                }}
-                disabled={submitting}
-              >
-                {submitting ? <Loader2 className="animate-spin" size={18} /> : <Check size={18} />} 
-                Kirim Pilihan
-              </button>
-            </>
-          )}
-        </div>
-      </header>
+          </>
+        )}
+      </div>
 
       {/* Warning Modal */}
       <AnimatePresence>
@@ -198,7 +199,7 @@ export default function DemoClient() {
               initial={{ opacity: 0, scale: 0.95 }} 
               animate={{ opacity: 1, scale: 1 }} 
               exit={{ opacity: 0, scale: 0.95 }}
-              style={{ backgroundColor: 'var(--bg-card)', padding: '2.5rem', borderRadius: '1.5rem', maxWidth: '400px', width: '90%', border: '1px solid var(--border)', boxShadow: '0 20px 40px rgba(0,0,0,0.4)', textAlign: 'center' }}
+              style={{ backgroundColor: 'var(--bg-card)', padding: 'clamp(1.5rem, 5vw, 2.5rem)', borderRadius: '1.5rem', maxWidth: '400px', width: '90%', border: '1px solid var(--border)', boxShadow: '0 20px 40px rgba(0,0,0,0.4)', textAlign: 'center' }}
             >
               <div style={{ width: '64px', height: '64px', borderRadius: '50%', backgroundColor: 'rgba(245, 158, 11, 0.1)', color: '#f59e0b', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1.5rem' }}>
                 <Check size={32} />
@@ -230,15 +231,15 @@ export default function DemoClient() {
         )}
       </AnimatePresence>
 
-      <main style={{ padding: '2rem', maxWidth: '1400px', margin: '0 auto', flex: 1, width: '100%' }}>
+      <main className="gallery-main">
         
         {viewMode === 'review' && (
           <motion.div 
             initial={{ opacity: 0, y: -20 }} 
             animate={{ opacity: 1, y: 0 }}
-            style={{ marginBottom: '2rem', textAlign: 'center' }}
+            style={{ marginBottom: '1.5rem', textAlign: 'center' }}
           >
-            <h2 style={{ fontSize: '2rem', fontWeight: 800, marginBottom: '0.5rem', color: 'var(--text-primary)' }}>Mode Tinjauan</h2>
+            <h2 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: '0.35rem', color: 'var(--text-primary)' }}>Mode Tinjauan</h2>
             <p style={{ color: 'var(--text-secondary)' }}>Silakan cek kembali {selectedCount} foto yang telah Anda pilih sebelum dikirim.</p>
           </motion.div>
         )}

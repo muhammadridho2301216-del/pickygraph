@@ -9,7 +9,7 @@ export default function BlogClient({ initialBlogs }: { initialBlogs: any[] }) {
     <PublicLayout>
       <main style={{ flex: 1, padding: '4rem 2rem', maxWidth: '1000px', margin: '0 auto', width: '100%' }}>
         <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
-          <h1 style={{ fontSize: '3.5rem', marginBottom: '1rem' }}>Jurnal Pickygraph</h1>
+          <h1 style={{ fontSize: '3.5rem', marginBottom: '1rem' }}>Jurnal Favora.pics</h1>
           <p style={{ fontSize: '1.25rem', color: 'var(--text-secondary)' }}>Tips, trik, dan update terbaru seputar fotografi & manajemen klien.</p>
         </div>
 
@@ -22,7 +22,7 @@ export default function BlogClient({ initialBlogs }: { initialBlogs: any[] }) {
                 {blog.cover_image && (
                   <div style={{ width: '100%', height: '200px', backgroundColor: 'var(--bg-elevated)', backgroundImage: `url(${blog.cover_image})`, backgroundSize: 'cover', backgroundPosition: 'center' }} />
                 )}
-                <div style={{ padding: '2rem' }}>
+                <div style={{ padding: 'clamp(1.1rem, 3.5vw, 2rem)' }}>
                   <p style={{ fontSize: '0.875rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
                     {new Date(blog.created_at as string).toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}
                   </p>

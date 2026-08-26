@@ -29,7 +29,7 @@ export default async function BlogDetailPage({ params }: { params: { slug: strin
 
   return (
     <PublicLayout>
-      <div style={{ padding: '6rem 2rem', maxWidth: '800px', margin: '0 auto', width: '100%', minHeight: '60vh' }}>
+      <div className="page-narrow">
         <Link href="/blog" style={{ color: 'var(--text-secondary)', display: 'inline-block', marginBottom: '2rem', textDecoration: 'none' }}>&larr; Kembali ke Blog</Link>
         
         <h1 style={{ fontSize: '3rem', marginBottom: '1rem', fontWeight: 800 }}>{blog.title as string}</h1>

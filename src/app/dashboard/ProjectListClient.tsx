@@ -42,7 +42,7 @@ export default function ProjectListClient() {
 
   useEffect(() => {
     if (!loading && user) {
-      const hasSeenTour = localStorage.getItem('pickygraph_tour_seen');
+      const hasSeenTour = localStorage.getItem('favora_tour_seen');
       if (!hasSeenTour) {
         setTimeout(() => {
           const driverObj = driver({
@@ -57,10 +57,10 @@ export default function ProjectListClient() {
               { element: '#tour-nav-project', popover: { title: '3. Menu Utama', description: 'Kapanpun Anda butuh kembali ke daftar project, klik menu ini.', side: "right", align: 'start' } },
               { element: '#tour-nav-upgrade', popover: { title: '4. Upgrade Akun', description: 'Jika kapasitas project Anda hampir habis, Anda bisa melakukan upgrade instan ke Premium di menu ini.', side: "right", align: 'start' } },
               { element: '#tour-nav-enterprise', popover: { title: '5. Fitur Enterprise', description: 'Bagi pengguna kelas atas, menu ini digunakan untuk mengatur Whitelabel (Custom Logo & Domain).', side: "right", align: 'start' } },
-              { element: '#tour-sidebar-profile', popover: { title: '6. Profil Anda', description: 'Pantau sisa kuota project Anda dan lakukan Log Out dari sini. Selamat menggunakan Pickygraph!', side: "right", align: 'start' } }
+              { element: '#tour-sidebar-profile', popover: { title: '6. Profil Anda', description: 'Pantau sisa kuota project Anda dan lakukan Log Out dari sini. Selamat menggunakan Favora.pics!', side: "right", align: 'start' } }
             ],
             onDestroyed: () => {
-              localStorage.setItem('pickygraph_tour_seen', 'true');
+              localStorage.setItem('favora_tour_seen', 'true');
             }
           });
           
@@ -223,7 +223,7 @@ export default function ProjectListClient() {
           </button>
         </div>
       ) : filteredProjects.length === 0 ? (
-        <div className="glass-panel" style={{ padding: '3rem', textAlign: 'center', borderRadius: '1rem', color: 'var(--text-secondary)' }}>
+        <div className="glass-panel" style={{ padding: 'clamp(1.5rem, 5vw, 3rem)', textAlign: 'center', borderRadius: '1rem', color: 'var(--text-secondary)' }}>
           Tidak ada project yang cocok dengan pencarian "{searchQuery}".
         </div>
       ) : (
@@ -304,7 +304,7 @@ export default function ProjectListClient() {
       {/* Create Modal */}
       {showModal && (
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '1rem', overflowY: 'auto' }}>
-          <div className="glass-panel-elevated animate-fade-in" style={{ width: '100%', maxWidth: '520px', padding: '2rem', borderRadius: '1.25rem', margin: 'auto' }}>
+          <div className="glass-panel-elevated animate-fade-in" style={{ width: '100%', maxWidth: '520px', padding: 'clamp(1.25rem, 5vw, 2rem)', borderRadius: '1.25rem', margin: 'auto' }}>
             <h2 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: '1.25rem' }}>Buat Project Baru</h2>
             {error && <div style={{ backgroundColor: 'rgba(239, 68, 68, 0.1)', color: '#ef4444', padding: '0.75rem', borderRadius: '0.5rem', marginBottom: '1rem', fontSize: '0.875rem', border: '1px solid rgba(239, 68, 68, 0.2)' }}>{error}</div>}
             

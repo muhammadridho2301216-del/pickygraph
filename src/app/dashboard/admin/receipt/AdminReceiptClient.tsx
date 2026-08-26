@@ -158,7 +158,7 @@ export default function AdminReceiptClient() {
         {/* Top Decorative Banner */}
         <div style={{ background: 'linear-gradient(135deg, #0f172a, #1e293b)', padding: '2rem 2.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', color: '#fff' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <img src="/pickygraph.png" alt="Pickygraph" style={{ height: '36px', width: 'auto' }} />
+            <span style={{ fontSize: '22px', fontWeight: 800, letterSpacing: '-0.5px', color: '#1a1a2e', fontFamily: "'Plus Jakarta Sans', Arial, sans-serif", lineHeight: 1 }}>favora<span style={{ fontSize: '12px', fontWeight: 600, color: '#1585a7' }}>.pics</span></span>
           </div>
           <div style={{ textAlign: 'right' }}>
             <div style={{ background: '#10b981', color: '#ffffff', fontSize: '0.75rem', fontWeight: 800, padding: '0.25rem 0.75rem', borderRadius: '1rem', display: 'inline-block', letterSpacing: '0.05em', marginBottom: '0.4rem' }}>
@@ -171,7 +171,7 @@ export default function AdminReceiptClient() {
         </div>
 
         {/* Receipt Content */}
-        <div style={{ padding: '2.5rem' }}>
+        <div style={{ padding: 'clamp(1.25rem, 5vw, 2.5rem)' }}>
           {/* Header Title */}
           <div style={{ textAlign: 'center', marginBottom: '2rem', borderBottom: '2px dashed #cbd5e1', paddingBottom: '1.5rem' }}>
             <h2 style={{ fontSize: '1.5rem', fontWeight: 800, color: '#0f172a', margin: 0, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
@@ -183,14 +183,14 @@ export default function AdminReceiptClient() {
           </div>
 
           {/* Grid Layout: Company Profile (Left) vs Customer Profile (Right) */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', marginBottom: '2rem', background: '#f8fafc', padding: '1.5rem', borderRadius: '0.75rem', border: '1px solid #f1f5f9' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 'clamp(1rem, 4vw, 2rem)', marginBottom: '2rem', background: '#f8fafc', padding: '1.5rem', borderRadius: '0.75rem', border: '1px solid #f1f5f9' }}>
             {/* Left: Perusahaan */}
             <div>
               <div style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.1em', color: '#94a3b8', fontWeight: 700, marginBottom: '0.5rem' }}>
                 PENERIMA (PERUSAHAAN)
               </div>
               <div style={{ fontWeight: 800, fontSize: '1rem', color: '#0f172a', marginBottom: '0.25rem' }}>
-                PICKYGRAPH
+                FAVORA.PICS
               </div>
               <div style={{ fontSize: '0.85rem', color: '#475569', lineHeight: 1.7 }}>
                 Kota Malang<br />
@@ -256,10 +256,10 @@ export default function AdminReceiptClient() {
           </div>
 
           {/* Footer Signatures & Thanks */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem', alignItems: 'flex-end', marginTop: '3rem', paddingTop: '1.5rem', borderTop: '2px dashed #cbd5e1' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 'clamp(1rem, 4vw, 2rem)', alignItems: 'flex-end', marginTop: '3rem', paddingTop: '1.5rem', borderTop: '2px dashed #cbd5e1' }}>
             <div>
               <p style={{ fontSize: '0.85rem', color: '#475569', lineHeight: 1.6, margin: 0 }}>
-                Struk ini merupakan bukti sah transaksi otomatis dari Pakasir Payment Gateway yang telah berhasil diproses oleh sistem Pickygraph.
+                Struk ini merupakan bukti sah transaksi otomatis dari Pakasir Payment Gateway yang telah berhasil diproses oleh sistem Favora.pics.
               </p>
             </div>
             <div style={{ textAlign: 'right' }}>
@@ -267,14 +267,14 @@ export default function AdminReceiptClient() {
                 RFXVISUAL
               </div>
               <div style={{ width: '130px', height: '1.5px', background: '#0f172a', marginLeft: 'auto', marginBottom: '0.35rem' }} />
-              <div style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 600 }}>Pemilik Pickygraph</div>
+              <div style={{ fontSize: '0.75rem', color: '#64748b', fontWeight: 600 }}>Pemilik Favora.pics</div>
             </div>
           </div>
         </div>
 
         {/* Footer Credit Tag */}
         <div style={{ background: '#f8fafc', padding: '0.75rem 2.5rem', borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.7rem', color: '#94a3b8' }}>
-          <span>Invoice & Receipt by Pickygraph</span>
+          <span>Invoice & Receipt by Favora.pics</span>
           <span>STRUK PROOF OF PAYMENT — {getOrderId()}</span>
         </div>
       </div>

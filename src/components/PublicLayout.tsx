@@ -2,18 +2,24 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Moon, Sun, Menu, X, Share2, MessageCircle, Globe, Mail } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
 import { useModal } from '../context/ModalContext';
+import BrandMark from './BrandMark';
+import BrandLogo from './BrandLogo';
+
+const NAV_LINKS = [
+  { href: '/#sistem-kerja', label: 'Cara Kerja' },
+  { href: '/#pricing', label: 'Harga' },
+  { href: '/blog', label: 'Blog' },
+];
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   const { theme, toggleTheme } = useTheme();
   const { showAlert } = useModal();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const router = useRouter();
 
   useEffect(() => {
     setMounted(true);
@@ -24,8 +30,8 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'Pickygraph',
-          text: 'Platform Pilihan #1 Fotografer Indonesia',
+          title: 'Favora.pics',
+          text: 'Galeri seleksi foto klien untuk fotografer profesional',
           url: window.location.origin,
         });
       } catch (err) {
@@ -37,36 +43,51 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
     }
   };
 
+  const closeMenu = () => setIsMobileMenuOpen(false);
+
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', width: '100vw', maxWidth: '100%', overflowX: 'hidden' }}>
-      <header style={{ width: '100%', padding: '1rem 2rem', borderBottom: '1px solid var(--border)', backgroundColor: mounted ? (theme === 'dark' ? 'rgba(4, 11, 16, 0.8)' : 'rgba(255, 255, 255, 0.8)') : 'rgba(4, 11, 16, 0.8)', backdropFilter: 'blur(12px)', position: 'sticky', top: 0, zIndex: 100 }}>
+      <header
+        className="public-header"
+        style={{
+          width: '100%',
+          padding: '0.65rem clamp(1rem, 4vw, 2rem)',
+          backgroundColor: mounted ? (theme === 'dark' ? 'rgba(5, 13, 19, 0.7)' : 'rgba(255, 255, 255, 0.72)') : 'transparent',
+          backdropFilter: 'blur(16px) saturate(150%)',
+          WebkitBackdropFilter: 'blur(16px) saturate(150%)',
+          borderBottom: '1px solid var(--glass-border)',
+          position: 'sticky',
+          top: 0,
+          zIndex: 100,
+        }}
+      >
         <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
 
           <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-start' }}>
-            <Link href="/" style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
-              <img src="/pickygraph.png" alt="Galeri Klien Fotografer - Aplikasi Seleksi Foto - Client Proofing Web" className="logo-img" style={{ height: '48px', width: 'auto', filter: mounted && theme === 'light' ? 'invert(1) hue-rotate(180deg)' : 'none' }} />
+            <Link href="/" aria-label="Favora.pics — beranda" onClick={closeMenu}>
+              <BrandLogo size={20} />
             </Link>
           </div>
 
-          <nav className="desktop-menu" style={{ display: 'flex', gap: '2rem', alignItems: 'center', justifyContent: 'center' }}>
-            <Link href="/#features" style={{ color: 'var(--text-secondary)', textDecoration: 'none', fontSize: '0.875rem', fontWeight: 500 }} className="hover-primary">Fitur</Link>
-            <Link href="/#how-it-works" style={{ color: 'var(--text-secondary)', textDecoration: 'none', fontSize: '0.875rem', fontWeight: 500 }} className="hover-primary">Cara Kerja</Link>
-            <Link href="/#pricing" style={{ color: 'var(--text-secondary)', textDecoration: 'none', fontSize: '0.875rem', fontWeight: 500 }} className="hover-primary">Harga</Link>
-            <Link href="/#faq" style={{ color: 'var(--text-secondary)', textDecoration: 'none', fontSize: '0.875rem', fontWeight: 500 }} className="hover-primary">FAQ</Link>
-            <Link href="/blog" style={{ color: 'var(--text-secondary)', textDecoration: 'none', fontSize: '0.875rem', fontWeight: 500 }} className="hover-primary">Blog</Link>
+          <nav className="desktop-menu" aria-label="Navigasi utama">
+            {NAV_LINKS.map((link) => (
+              <Link key={link.href} href={link.href} className="hover-primary nav-link">
+                {link.label}
+              </Link>
+            ))}
           </nav>
 
-          <div className="desktop-menu" style={{ flex: 1, display: 'flex', gap: '1rem', alignItems: 'center', justifyContent: 'flex-end' }}>
-            <button onClick={toggleTheme} style={{ color: 'var(--text-primary)', display: 'flex', padding: '0.5rem', borderRadius: '50%', backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border)' }}>
-              {mounted ? (theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />) : <div style={{ width: 18, height: 18 }}></div>}
+          <div className="desktop-menu" style={{ flex: 1, display: 'flex', gap: '0.6rem', alignItems: 'center', justifyContent: 'flex-end' }}>
+            <button onClick={toggleTheme} aria-label={theme === 'dark' ? 'Mode terang' : 'Mode gelap'} className="icon-btn">
+              {mounted ? (theme === 'dark' ? <Sun size={17} /> : <Moon size={17} />) : <span style={{ width: 17, height: 17 }} />}
             </button>
-            <Link href="/login" className="btn-outline" style={{ padding: '0.5rem 1.25rem', fontSize: '0.875rem' }}>Log in</Link>
-            <Link href="/register" className="btn-primary" style={{ padding: '0.5rem 1.25rem', fontSize: '0.875rem' }}>Sign up</Link>
+            <Link href="/login" className="btn-outline" style={{ padding: '0.45rem 1rem', minHeight: 38 }}>Log in</Link>
+            <Link href="/register" className="btn-primary" style={{ padding: '0.45rem 1rem', minHeight: 38 }}>Sign up</Link>
           </div>
 
           <div className="mobile-menu-btn">
-            <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} style={{ color: 'var(--text-primary)' }}>
-              {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+            <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} aria-label="Buka menu" className="icon-btn">
+              {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
             </button>
           </div>
         </div>
@@ -77,23 +98,22 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: 'auto' }}
               exit={{ opacity: 0, height: 0 }}
-              style={{ overflow: 'hidden', paddingTop: '1rem' }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              style={{ overflow: 'hidden' }}
               className="mobile-dropdown"
             >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', paddingBottom: '1rem' }}>
-                <Link href="/#features" onClick={() => setIsMobileMenuOpen(false)}>Fitur</Link>
-                <Link href="/#how-it-works" onClick={() => setIsMobileMenuOpen(false)}>Cara Kerja</Link>
-                <Link href="/#pricing" onClick={() => setIsMobileMenuOpen(false)}>Harga</Link>
-                <Link href="/#faq" onClick={() => setIsMobileMenuOpen(false)}>FAQ</Link>
-                <Link href="/blog" onClick={() => setIsMobileMenuOpen(false)}>Blog</Link>
-                <div style={{ borderTop: '1px solid var(--border)', margin: '0.5rem 0' }}></div>
-                <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <button onClick={toggleTheme} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-secondary)' }}>
-                    {mounted ? (theme === 'dark' ? <><Sun size={18} /> Light Mode</> : <><Moon size={18} /> Dark Mode</>) : null}
-                  </button>
-                </div>
-                <Link href="/login" className="btn-outline" style={{ textAlign: 'center' }}>Log in</Link>
-                <Link href="/register" className="btn-primary" style={{ textAlign: 'center' }}>Sign up</Link>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.25rem', paddingTop: '0.75rem' }}>
+                {NAV_LINKS.map((link) => (
+                  <Link key={link.href} href={link.href} onClick={closeMenu} className="mobile-nav-item">
+                    {link.label}
+                  </Link>
+                ))}
+                <div style={{ borderTop: '1px solid var(--glass-border)', margin: '0.5rem 0' }} />
+                <button onClick={toggleTheme} className="mobile-nav-item" style={{ textAlign: 'left', color: 'var(--text-secondary)' }}>
+                  {mounted && theme === 'dark' ? <><Sun size={17} /> Mode Terang</> : <><Moon size={17} /> Mode Gelap</>}
+                </button>
+                <Link href="/login" className="btn-outline" onClick={closeMenu}>Log in</Link>
+                <Link href="/register" className="btn-primary" onClick={closeMenu}>Sign up</Link>
               </div>
             </motion.div>
           )}
@@ -101,84 +121,108 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
       </header>
 
       <style>{`
-        .desktop-menu { display: flex; }
-        .mobile-menu-btn { display: none; }
-        .mobile-dropdown { display: none; }
+        .desktop-menu { display: flex; gap: 1.75rem; align-items: center; }
+        .nav-link { color: var(--text-secondary); font-size: 0.875rem; font-weight: 500; }
         .hover-primary { transition: color 0.2s; }
         .hover-primary:hover { color: var(--primary) !important; }
+        .icon-btn {
+          display: inline-flex; align-items: center; justify-content: center;
+          width: 38px; height: 38px; border-radius: 50%;
+          background: var(--glass-bg); border: 1px solid var(--glass-border); color: var(--text-primary);
+          transition: all 0.2s ease;
+        }
+        .icon-btn:hover { border-color: var(--border-focus); }
+        .mobile-nav-item {
+          display: flex; align-items: center; gap: 0.6rem;
+          padding: 0.7rem 0.5rem; font-size: 0.95rem; font-weight: 500;
+          color: var(--text-primary); border-radius: 0.6rem;
+        }
+        .mobile-nav-item:hover { background: var(--glass-bg); }
         @media (max-width: 860px) {
           .desktop-menu { display: none !important; }
-          .mobile-menu-btn { display: block; }
+          .mobile-menu-btn { display: block !important; }
           .mobile-dropdown { display: block; }
         }
       `}</style>
 
-      {/* Main Content Area */}
       <main style={{ flex: 1, display: 'flex', flexDirection: 'column', width: '100%' }}>
         {children}
       </main>
 
       {/* Footer */}
-      <footer style={{ backgroundColor: 'var(--bg-card)', borderTop: '1px solid var(--border)', paddingTop: '5rem', paddingBottom: '2rem' }}>
-        <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 2rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '3rem', marginBottom: '4rem' }}>
-
-          <div style={{ gridColumn: '1 / -1', '@media(minWidth: 768px)': { gridColumn: 'span 2' } } as any}>
-            <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <img src="/pickygraph.png" alt="Galeri Klien Fotografer - Aplikasi Seleksi Foto - Client Proofing Web" className="logo-img" style={{ height: '48px', width: 'auto', filter: mounted && theme === 'light' ? 'invert(1) hue-rotate(180deg)' : 'none' }} />
-            </div>
-            <p style={{ color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: '2rem', maxWidth: '350px' }}>
-              Solusi seleksi foto klien termudah dan teringan. Platform andalan fotografer profesional di Indonesia untuk manajemen gallery bebas hambatan.
+      <footer style={{ borderTop: '1px solid var(--glass-border)', paddingTop: '3.5rem', paddingBottom: '1.5rem' }}>
+        <div className="footer-grid">
+          <div className="footer-brand-col">
+            <BrandMark size={24} />
+            <p className="footer-desc">
+              Galeri seleksi foto klien yang ringan dan elegan — kirim galeri dari Google Drive Anda, biarkan klien memilih, unduh resolusi asli.
             </p>
-            <div style={{ display: 'flex', gap: '1rem' }}>
-              <button onClick={handleShare} style={{ color: 'var(--text-secondary)', padding: '0.5rem', borderRadius: '50%', backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }} className="hover-primary"><Share2 size={20} /></button>
-              <a href="https://wa.me/6285731021469" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-secondary)', padding: '0.5rem', borderRadius: '50%', backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }} className="hover-primary"><MessageCircle size={20} /></a>
-              <a href="https://rfxvisual.my.id" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--text-secondary)', padding: '0.5rem', borderRadius: '50%', backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }} className="hover-primary"><Globe size={20} /></a>
-              <a href="mailto:email@rfx.web.id" style={{ color: 'var(--text-secondary)', padding: '0.5rem', borderRadius: '50%', backgroundColor: 'var(--bg-elevated)', border: '1px solid var(--border)', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }} className="hover-primary"><Mail size={20} /></a>
+            <div style={{ display: 'flex', gap: '0.6rem' }}>
+              <button onClick={handleShare} aria-label="Bagikan" className="icon-btn hover-primary"><Share2 size={18} /></button>
+              <a href="https://wa.me/6285731021469" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="icon-btn hover-primary"><MessageCircle size={18} /></a>
+              <a href="https://rfxvisual.my.id" target="_blank" rel="noopener noreferrer" aria-label="Website" className="icon-btn hover-primary"><Globe size={18} /></a>
+              <a href="mailto:email@rfx.web.id" aria-label="Email" className="icon-btn hover-primary"><Mail size={18} /></a>
             </div>
           </div>
 
           <div>
-            <h4 style={{ fontSize: '1.125rem', fontWeight: 700, marginBottom: '1.5rem', color: 'var(--text-primary)' }}>Produk</h4>
-            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <li><Link href="/#features" style={{ color: 'var(--text-secondary)' }} className="hover-primary">Fitur Unggulan</Link></li>
-              <li><Link href="/#how-it-works" style={{ color: 'var(--text-secondary)' }} className="hover-primary">Cara Kerja</Link></li>
-              <li><Link href="/#pricing" style={{ color: 'var(--text-secondary)' }} className="hover-primary">Harga & Paket</Link></li>
-              <li><Link href="/#faq" style={{ color: 'var(--text-secondary)' }} className="hover-primary">FAQ</Link></li>
+            <h4 className="footer-heading">Produk</h4>
+            <ul className="footer-list">
+              <li><Link href="/#sistem-kerja" className="hover-primary">Cara Kerja</Link></li>
+              <li><Link href="/#pricing" className="hover-primary">Harga & Paket</Link></li>
+              <li><Link href="/demo" className="hover-primary">Demo Klien</Link></li>
+              <li><Link href="/dashboard/upgrade" className="hover-primary">Upgrade Akun</Link></li>
             </ul>
           </div>
 
           <div>
-            <h4 style={{ fontSize: '1.125rem', fontWeight: 700, marginBottom: '1.5rem', color: 'var(--text-primary)' }}>Resources</h4>
-            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <li><Link href="/blog" style={{ color: 'var(--text-secondary)' }} className="hover-primary">Blog & Jurnal</Link></li>
-              <li><Link href="/docs" style={{ color: 'var(--text-secondary)' }} className="hover-primary">Dokumentasi</Link></li>
-              <li><Link href="/community" style={{ color: 'var(--text-secondary)' }} className="hover-primary">Komunitas Fotografer</Link></li>
-              <li><Link href="/support" style={{ color: 'var(--text-secondary)' }} className="hover-primary">Bantuan & Support</Link></li>
+            <h4 className="footer-heading">Resources</h4>
+            <ul className="footer-list">
+              <li><Link href="/blog" className="hover-primary">Blog & Jurnal</Link></li>
+              <li><Link href="/docs" className="hover-primary">Dokumentasi</Link></li>
+              <li><Link href="/community" className="hover-primary">Komunitas</Link></li>
+              <li><Link href="/support" className="hover-primary">Bantuan & Support</Link></li>
             </ul>
           </div>
 
           <div>
-            <h4 style={{ fontSize: '1.125rem', fontWeight: 700, marginBottom: '1.5rem', color: 'var(--text-primary)' }}>Legal</h4>
-            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-              <li><Link href="/terms" style={{ color: 'var(--text-secondary)' }} className="hover-primary">Terms of Service</Link></li>
-              <li><Link href="/privacy" style={{ color: 'var(--text-secondary)' }} className="hover-primary">Privacy Policy</Link></li>
-              <li><Link href="/cookies" style={{ color: 'var(--text-secondary)' }} className="hover-primary">Cookie Policy</Link></li>
+            <h4 className="footer-heading">Legal</h4>
+            <ul className="footer-list">
+              <li><Link href="/terms" className="hover-primary">Terms of Service</Link></li>
+              <li><Link href="/privacy" className="hover-primary">Privacy Policy</Link></li>
+              <li><Link href="/cookies" className="hover-primary">Cookie Policy</Link></li>
             </ul>
           </div>
-
         </div>
 
-        <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem 2rem 0', borderTop: '1px solid var(--border)', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1rem' }}>
-          <p style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>
-            &copy; {new Date().getFullYear()} Pickygraph by RFX.Visual
-          </p>
-          <div style={{ display: 'flex', gap: '1.5rem' }}>
-            <span style={{ color: 'var(--text-muted)', fontSize: '0.875rem' }}>
-              Seluruh hak cipta dilindungi undang-undang.
-            </span>
-          </div>
+        <div className="footer-bottom">
+          <p>&copy; {new Date().getFullYear()} Favora.pics by RFX.Visual</p>
+          <p>Seluruh hak cipta dilindungi undang-undang.</p>
         </div>
       </footer>
+
+      <style>{`
+        .footer-grid {
+          max-width: 1200px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2rem) 2.5rem;
+          display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 2.25rem;
+        }
+        .footer-brand-col { grid-column: span 2 / -1; max-width: 360px; }
+        .footer-desc { color: var(--text-secondary); line-height: 1.6; margin: 1rem 0 1.5rem; font-size: 0.9rem; }
+        .footer-heading { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; color: var(--text-secondary); }
+        .footer-list { list-style: none; display: flex; flex-direction: column; gap: 0.65rem; font-size: 0.9rem; }
+        .footer-list a { color: var(--text-secondary); }
+        .footer-bottom {
+          max-width: 1200px; margin: 0 auto; padding: 1.25rem clamp(1rem, 4vw, 2rem) 0;
+          borderTop: none; border-top: 1px solid var(--glass-border);
+          display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;
+        }
+        .footer-bottom p { color: var(--text-muted); font-size: 0.8rem; }
+        @media (min-width: 861px) { .footer-brand-col { grid-column: span 2; } }
+        @media (max-width: 480px) {
+          .footer-brand-col { grid-column: span 1 / -1; }
+          .footer-bottom { flex-direction: column; align-items: flex-start; }
+        }
+      `}</style>
     </div>
   );
 }

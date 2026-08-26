@@ -185,7 +185,7 @@ function DocsTab({ token }: { token: string | null }) {
 
   if (isEditing) {
     return (
-      <div className="glass-panel" style={{ padding: '2rem', borderRadius: '1rem' }}>
+      <div className="glass-panel" style={{ padding: 'clamp(1.1rem, 3.5vw, 2rem)', borderRadius: '1rem' }}>
         <h2>{formData.id ? 'Edit Panduan' : 'Tulis Panduan Baru'}</h2>
         <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', marginTop: '2rem' }}>
           <div>
@@ -221,7 +221,7 @@ function DocsTab({ token }: { token: string | null }) {
   }
 
   return (
-    <div className="glass-panel" style={{ padding: '2rem', borderRadius: '1rem' }}>
+    <div className="glass-panel" style={{ padding: 'clamp(1.1rem, 3.5vw, 2rem)', borderRadius: '1rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
         <h2>Dokumentasi & Panduan</h2>
         <button onClick={() => { setFormData({ id: '', title: '', subtitle: '', youtube_link: '', cover_url: '', content: '' }); setIsEditing(true); }} className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Plus size={18} /> Tambah Baru</button>
@@ -302,7 +302,7 @@ function BlogsTab({ token }: { token: string | null }) {
 
   if (isEditing) {
     return (
-      <div className="glass-panel" style={{ padding: '2rem', borderRadius: '1rem' }}>
+      <div className="glass-panel" style={{ padding: 'clamp(1.1rem, 3.5vw, 2rem)', borderRadius: '1rem' }}>
         <h2>{formData.id ? 'Edit Artikel' : 'Tulis Artikel Baru'}</h2>
         <form onSubmit={handleSave} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem', marginTop: '2rem' }}>
           <div>
@@ -334,7 +334,7 @@ function BlogsTab({ token }: { token: string | null }) {
   }
 
   return (
-    <div className="glass-panel" style={{ padding: '2rem', borderRadius: '1rem' }}>
+    <div className="glass-panel" style={{ padding: 'clamp(1.1rem, 3.5vw, 2rem)', borderRadius: '1rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
         <h2>Artikel & Blog</h2>
         <button onClick={() => { setFormData({ id: '', title: '', subtitle: '', cover_url: '', content: '' }); setIsEditing(true); }} className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}><Plus size={18} /> Tambah Baru</button>
