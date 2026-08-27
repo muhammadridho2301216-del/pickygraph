@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { useAuth } from '../../../context/AuthContext';
 import { useModal } from '../../../context/ModalContext';
 import { CheckCircle, ShieldCheck, Copy, Loader2, QrCode, Building2, CreditCard, FileText, ArrowRight } from 'lucide-react';
@@ -23,6 +24,7 @@ export default function UpgradeClient() {
   const [selectedPackage, setSelectedPackage] = useState<'medium' | 'premium' | null>(null);
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>('qris');
   const [isCreating, setIsCreating] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [loadingStepText, setLoadingStepText] = useState('Membuat Order ID...');
 
@@ -482,11 +484,25 @@ export default function UpgradeClient() {
                 ))}
               </div>
 
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', marginTop: '1.25rem', marginBottom: '1.25rem' }}>
+                <input 
+                  type="checkbox" 
+                  id="terms" 
+                  required
+                  checked={acceptedTerms}
+                  onChange={(e) => setAcceptedTerms(e.target.checked)}
+                  style={{ marginTop: '0.2rem', cursor: 'pointer', width: '16px', height: '16px' }}
+                />
+                <label htmlFor="terms" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: '1.4', textAlign: 'left' }}>
+                  Saya telah membaca dan menyetujui <Link href="/terms" target="_blank" style={{ color: 'var(--text-primary)', textDecoration: 'underline' }}>Syarat & Ketentuan</Link> serta <Link href="/privacy" target="_blank" style={{ color: 'var(--text-primary)', textDecoration: 'underline' }}>Kebijakan Privasi</Link> sebelum melakukan pembelian.
+                </label>
+              </div>
+
               <button
                 onClick={handleCreatePayment}
-                disabled={isCreating}
+                disabled={isCreating || !acceptedTerms}
                 className="btn-primary"
-                style={{ width: '100%', padding: '1rem', fontSize: '1rem', opacity: isCreating ? 0.6 : 1 }}
+                style={{ width: '100%', padding: '1rem', fontSize: '1rem', opacity: (isCreating || !acceptedTerms) ? 0.6 : 1 }}
               >
                 {isCreating ? <><Loader2 className="animate-spin" size={20} /> Memproses Transaksi...</> : <><CreditCard size={20} /> Lanjut Pembayaran</>}
               </button>

@@ -16,6 +16,7 @@ export default function LoginClient() {
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const router = useRouter();
   const { login, token, loading: authLoading } = useAuth();
   const { showAlert } = useModal();
@@ -103,7 +104,21 @@ export default function LoginClient() {
             />
           </div>
 
-          <button type="submit" className="btn-primary" disabled={loading || !captchaToken} style={{ marginTop: '0.5rem', display: 'flex', justifyContent: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', marginTop: '0.5rem' }}>
+            <input 
+              type="checkbox" 
+              id="terms" 
+              required
+              checked={acceptedTerms}
+              onChange={(e) => setAcceptedTerms(e.target.checked)}
+              style={{ marginTop: '0.2rem', cursor: 'pointer', width: '16px', height: '16px' }}
+            />
+            <label htmlFor="terms" style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: '1.4' }}>
+              Saya telah membaca dan menyetujui <Link href="/terms" target="_blank" style={{ color: 'var(--text-primary)', textDecoration: 'underline' }}>Syarat & Ketentuan</Link> serta <Link href="/privacy" target="_blank" style={{ color: 'var(--text-primary)', textDecoration: 'underline' }}>Kebijakan Privasi</Link>.
+            </label>
+          </div>
+
+          <button type="submit" className="btn-primary" disabled={loading || !captchaToken || !acceptedTerms} style={{ marginTop: '0.5rem', display: 'flex', justifyContent: 'center' }}>
             {loading ? <Loader2 className="animate-spin" /> : 'Log in'}
           </button>
         </form>

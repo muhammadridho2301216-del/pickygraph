@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 200" role="img" aria-label="Favora.pics">
+  <defs>
+    <!-- Animated gradient shimmer for text -->
+    <linearGradient id="textShimmer" x1="-100%" y1="0%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#e0f7ff" />
+      <stop offset="40%" stop-color="#2CB0D4" />
+      <stop offset="60%" stop-color="#02e1ff" />
+      <stop offset="100%" stop-color="#e0f7ff" />
+      <animate attributeName="x1" from="-100%" to="200%" dur="4s" repeatCount="indefinite" />
+      <animate attributeName="x2" from="0%" to="300%" dur="4s" repeatCount="indefinite" />
+    </linearGradient>
+
+    <!-- Glow filter -->
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- Camera lens gradient -->
+    <radialGradient id="lensGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0a2a3a" />
+      <stop offset="60%" stop-color="#0d3347" />
+      <stop offset="100%" stop-color="#2CB0D4" />
+    </radialGradient>
+
+    <!-- Lens flare gradient -->
+    <radialGradient id="flare" cx="35%" cy="35%" r="50%">
+      <stop offset="0%" stop-color="rgba(255,255,255,0.5)" />
+      <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+    </radialGradient>
+
+    <!-- Aperture blades gradient -->
+    <linearGradient id="bladeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1a5a70" />
+      <stop offset="100%" stop-color="#0d3347" />
+    </linearGradient>
+  </defs>
+
+  <style>
+    @keyframes cameraFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes shutterClick {
+      0%, 85%, 100% { transform: scale(1); opacity: 1; }
+      90% { transform: scale(0.92); opacity: 0.7; }
+      95% { transform: scale(1.03); opacity: 1; }
+    }
+    @keyframes flashBurst {
+      0%, 84%, 96%, 100% { opacity: 0; }
+      90% { opacity: 0.8; }
+    }
+    @keyframes apertureRotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes pulseRing {
+      0% { r: 28; opacity: 0.5; }
+      50% { r: 32; opacity: 0.2; }
+      100% { r: 28; opacity: 0.5; }
+    }
+    @keyframes dotBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    @keyframes particle1 {
+      0% { opacity: 0; transform: translate(0,0); }
+      10% { opacity: 1; }
+      100% { opacity: 0; transform: translate(-20px, -30px); }
+    }
+    @keyframes particle2 {
+      0% { opacity: 0; transform: translate(0,0); }
+      10% { opacity: 1; }
+      100% { opacity: 0; transform: translate(25px, -25px); }
+    }
+    @keyframes particle3 {
+      0% { opacity: 0; transform: translate(0,0); }
+      10% { opacity: 1; }
+      100% { opacity: 0; transform: translate(15px, 20px); }
+    }
+    .camera-group {
+      animation: cameraFloat 3s ease-in-out infinite;
+    }
+    .shutter-group {
+      animation: shutterClick 5s ease-in-out infinite;
+      transform-origin: 80px 100px;
+    }
+    .flash-overlay {
+      animation: flashBurst 5s ease-in-out infinite;
+    }
+    .aperture-inner {
+      animation: apertureRotate 12s linear infinite;
+      transform-origin: 80px 105px;
+    }
+    .pulse-ring {
+      animation: pulseRing 2s ease-in-out infinite;
+    }
+    .rec-dot {
+      animation: dotBlink 1.5s ease-in-out infinite;
+    }
+    .spark1 { animation: particle1 5s ease-out infinite; animation-delay: 4.5s; }
+    .spark2 { animation: particle2 5s ease-out infinite; animation-delay: 4.55s; }
+    .spark3 { animation: particle3 5s ease-out infinite; animation-delay: 4.6s; }
+  </style>
+
+  <!-- Background -->
+  <rect width="100%" height="100%" rx="16" fill="#040b10" />
+
+  <!-- Subtle grid pattern -->
+  <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+    <rect width="30" height="30" fill="none" stroke="rgba(44,176,212,0.04)" stroke-width="0.5" />
+  </pattern>
+  <rect width="100%" height="100%" fill="url(#grid)" rx="16" />
+
+  <!-- Camera Icon Group -->
+  <g class="camera-group">
+    <g class="shutter-group">
+      <!-- Camera body -->
+      <rect x="42" y="72" width="76" height="56" rx="12" fill="#0d1b24" stroke="#2CB0D4" stroke-width="1.5" />
+
+      <!-- Viewfinder bump -->
+      <rect x="60" y="64" width="24" height="12" rx="4" fill="#0d1b24" stroke="#2CB0D4" stroke-width="1" />
+
+      <!-- Flash hotshoe -->
+      <rect x="90" y="66" width="10" height="6" rx="2" fill="#1a3a4a" stroke="#2CB0D4" stroke-width="0.5" />
+
+      <!-- Lens outer ring -->
+      <circle cx="80" cy="100" r="22" fill="none" stroke="#2CB0D4" stroke-width="2" />
+      <circle cx="80" cy="100" r="22" fill="none" stroke="#2CB0D4" stroke-width="0.5" class="pulse-ring" />
+
+      <!-- Lens body -->
+      <circle cx="80" cy="100" r="18" fill="url(#lensGrad)" stroke="#1a5a70" stroke-width="1" />
+
+      <!-- Aperture blades (rotating) -->
+      <g class="aperture-inner" opacity="0.6">
+        <polygon points="80,88 86,94 86,106 80,112 74,106 74,94" fill="url(#bladeGrad)" stroke="#2CB0D4" stroke-width="0.3" />
+        <polygon points="80,86 88,92 88,108 80,114 72,108 72,92" fill="none" stroke="#2CB0D4" stroke-width="0.3" />
+      </g>
+
+      <!-- Lens inner highlight -->
+      <circle cx="80" cy="100" r="10" fill="url(#flare)" />
+
+      <!-- Lens center dot -->
+      <circle cx="80" cy="100" r="3" fill="#2CB0D4" opacity="0.8" />
+
+      <!-- REC indicator -->
+      <circle cx="108" cy="80" r="3" fill="#ef4444" class="rec-dot" />
+
+      <!-- Shutter button -->
+      <rect x="92" y="68" width="8" height="4" rx="2" fill="#2CB0D4" opacity="0.7" />
+    </g>
+
+    <!-- Flash burst overlay -->
+    <circle cx="80" cy="100" r="50" fill="white" class="flash-overlay" />
+
+    <!-- Sparkle particles on flash -->
+    <circle cx="80" cy="80" r="2" fill="#02e1ff" class="spark1" opacity="0" />
+    <circle cx="100" cy="90" r="1.5" fill="#fff" class="spark2" opacity="0" />
+    <circle cx="95" cy="110" r="1.5" fill="#2CB0D4" class="spark3" opacity="0" />
+  </g>
+
+  <!-- Divider line -->
+  <line x1="145" y1="75" x2="145" y2="130" stroke="rgba(44,176,212,0.2)" stroke-width="1" />
+
+  <!-- Logo Text -->
+  <text x="165" y="115" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="48" font-weight="800" letter-spacing="-1.5" fill="url(#textShimmer)" filter="url(#glow)">
+    favora<tspan font-size="26" font-weight="700" fill="#2CB0D4" dy="-1">.pics</tspan>
+  </text>
+
+  <!-- Tagline -->
+  <text x="167" y="138" font-family="'Plus Jakarta Sans', -apple-system, sans-serif" font-size="11" fill="rgba(244,250,252,0.4)" letter-spacing="3" font-weight="500">
+    PHOTO SELECTION PLATFORM
+  </text>
+</svg>
