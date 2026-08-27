@@ -457,7 +457,7 @@ export default function UpgradeClient() {
                   </li>
                 </ul>
               </div>
-              <a href="https://wa.me/6285731021469" target="_blank" rel="noreferrer" className="btn-outline" style={{ display: 'block', textAlign: 'center', width: '100%' }}>
+              <a href="https://wa.me/6285731021469?text=Halo%20Admin%20Favora.pics%2C%20saya%20tertarik%20dengan%20paket%20Studio%20Partner." target="_blank" rel="noreferrer" className="btn-outline" style={{ display: 'block', textAlign: 'center', width: '100%' }}>
                 Chat WhatsApp
               </a>
             </div>
