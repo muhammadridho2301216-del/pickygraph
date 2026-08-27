@@ -191,6 +191,7 @@ export default function PublicLayout({ children }: { children: React.ReactNode }
               <li><Link href="/terms" className="hover-primary">Terms of Service</Link></li>
               <li><Link href="/privacy" className="hover-primary">Privacy Policy</Link></li>
               <li><Link href="/cookies" className="hover-primary">Cookie Policy</Link></li>
+              <li><Link href="/changelog" className="hover-primary">Changelog</Link></li>
             </ul>
           </div>
         </div>
