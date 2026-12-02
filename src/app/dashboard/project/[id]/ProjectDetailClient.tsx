@@ -61,6 +61,26 @@ export default function ProjectDetailClient({ id }: { id: string }) {
     setIsZipping(true);
     setZipProgress(0);
 
+    // Validasi isi respons BENAR-BENAR gambar: cek Content-Type dan magic bytes.
+    // Tanpa ini, body error berformat JSON/HTML yang lolos dengan status 200
+    // (halaman blokir / pesan error) ikut tersimpan ke ZIP sebagai "foto" —
+    // inilah akar keluhan unduhan menghasilkan file .json, bukan .jpg.
+    const IMAGE_MAGIC: { test: (b: Uint8Array) => boolean; ext: string }[] = [
+      { test: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff, ext: 'jpg' }, // JPEG
+      { test: (b) => b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47, ext: 'png' }, // PNG
+      { test: (b) => b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46, ext: 'gif' }, // GIF
+      {
+        test: (b) =>
+          b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 &&
+          b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50,
+        ext: 'webp' // WebP (RIFF....WEBP)
+      },
+      {
+        test: (b) => b[4] === 0x66 && b[5] === 0x74 && b[6] === 0x79 && b[7] === 0x70,
+        ext: 'heic' // HEIC/HEIF/AVIF (....ftyp)
+      }
+    ];
+
     // Ambil satu foto dengan retry (maks 3x, backoff eksponensial) untuk 429/5xx & error jaringan.
     // Nama file asli diambil dari header Content-Disposition proxy bila tersedia.
     const fetchPhoto = async (fileUrl: string, index: number): Promise<{ blob: Blob; name: string }> => {
@@ -69,10 +89,19 @@ export default function ProjectDetailClient({ id }: { id: string }) {
         try {
           const res = await fetch(fileUrl);
           if (res.ok) {
+            const contentType = (res.headers.get('Content-Type') || '').toLowerCase();
+            if (contentType.includes('application/json') || contentType.includes('text/html') || contentType.includes('text/plain')) {
+              throw new Error(`Respons bukan gambar (${contentType})`);
+            }
             const blob = await res.blob();
+            const head = new Uint8Array(await blob.slice(0, 12).arrayBuffer());
+            const magic = IMAGE_MAGIC.find((m) => head.length >= 8 && m.test(head));
+            if (!magic) {
+              throw new Error('Isi file tidak dikenali sebagai gambar (magic bytes tidak cocok)');
+            }
             const disposition = res.headers.get('Content-Disposition') || '';
             const match = disposition.match(/filename="?([^";]+)"?/i);
-            return { blob, name: match ? match[1] : `Pilihan_${index + 1}.jpg` };
+            return { blob, name: match ? match[1] : `Pilihan_${index + 1}.${magic.ext}` };
           }
           lastError = new Error(`HTTP ${res.status}`);
           if (res.status !== 429 && res.status < 500) break; // 4xx lain tidak perlu retry
@@ -282,10 +311,10 @@ export default function ProjectDetailClient({ id }: { id: string }) {
                 </div>
               </div>
               
-              <a 
-                href={fileUrl} 
-                target="_blank" 
-                rel="noreferrer" 
+              <a
+                href={fileUrl}
+                target="_blank"
+                rel="noopener"
                 className="btn-outline" 
                 style={{ width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '0.5rem', textDecoration: 'none' }}
                 download

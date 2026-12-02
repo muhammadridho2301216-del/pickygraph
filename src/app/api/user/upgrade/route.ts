@@ -1,8 +1,16 @@
 import { NextResponse } from 'next/server';
 import { getDbClient } from '../../../../lib/db';
 import { verifyToken } from '../../../../lib/auth';
+import { buildDynamicQris } from '../../../../lib/qris';
 
-const PAKASIR_BASE = 'https://app.pakasir.com/api';
+// Harga paket TETAP (tidak diubah): medium Rp25.000, premium Rp50.000.
+// Pembayaran kini QRIS dinamis (pola bot jualan RFX): string QRIS merchant
+// dibuat per-order dengan nominal + kode unik 2 digit agar admin bisa
+// mencocokkan mutasi secara manual. Pakasir tidak lagi ditawarkan.
+const PACKAGE_PRICES: Record<string, number> = {
+  medium: 25000,
+  premium: 50000
+};
 
 export async function POST(req: Request) {
   try {
@@ -12,54 +20,60 @@ export async function POST(req: Request) {
 
     const { package: pkg, method } = await req.json();
 
-    if (!pkg || !method) {
-      return NextResponse.json({ error: 'Paket dan metode pembayaran wajib diisi.' }, { status: 400 });
+    if (!pkg) {
+      return NextResponse.json({ error: 'Paket wajib diisi.' }, { status: 400 });
     }
-
-    const validPackages = ['medium', 'premium'];
-    const validMethods = ['qris', 'bni_va', 'bri_va', 'cimb_niaga_va', 'permata_va'];
-
-    if (!validPackages.includes(pkg)) {
+    if (!PACKAGE_PRICES[pkg]) {
       return NextResponse.json({ error: 'Paket tidak valid.' }, { status: 400 });
     }
-    if (!validMethods.includes(method)) {
-      return NextResponse.json({ error: 'Metode pembayaran tidak valid.' }, { status: 400 });
+    if (method && method !== 'qris') {
+      return NextResponse.json(
+        { error: 'Metode pembayaran tidak tersedia. Saat ini hanya QRIS.' },
+        { status: 400 }
+      );
     }
 
-    const amount = pkg === 'medium' ? 25000 : 50000;
-    const orderId = 'PG-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substring(2, 6).toUpperCase();
+    const baseAmount = PACKAGE_PRICES[pkg];
 
-    // Create transaction via Pakasir
-    const pakasirSlug = process.env.PAKASIR_PROJECT_SLUG;
-    const pakasirKey = process.env.PAKASIR_API_KEY;
-
-    if (!pakasirSlug || !pakasirKey) {
-      return NextResponse.json({ error: 'Payment gateway belum dikonfigurasi.' }, { status: 500 });
+    // Kode unik 2 digit (11–99) yang belum dipakai pembayaran QRIS aktif lain,
+    // supaya nominal transfer unik dan mudah dicocokkan admin di mutasi.
+    let uniqueCode = 0;
+    let totalAmount = 0;
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const candidate = 11 + Math.floor(Math.random() * 89);
+      const total = baseAmount + candidate;
+      const clash = await client.execute({
+        sql: "SELECT id FROM pg_payments WHERE amount = ? AND status IN ('pending', 'verifying') LIMIT 1",
+        args: [total]
+      });
+      if (clash.rows.length === 0) {
+        uniqueCode = candidate;
+        totalAmount = total;
+        break;
+      }
+    }
+    if (!uniqueCode) {
+      return NextResponse.json(
+        { error: 'Sedang ramai. Silakan coba lagi dalam beberapa menit.' },
+        { status: 503 }
+      );
     }
 
-    const pakasirRes = await fetch(`${PAKASIR_BASE}/transactioncreate/${method}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        project: pakasirSlug,
-        order_id: orderId,
-        amount,
-        api_key: pakasirKey
-      })
-    });
-
-    const pakasirData = await pakasirRes.json();
-
-    if (!pakasirRes.ok) {
-      console.error('[Pakasir Error]', pakasirData);
-      return NextResponse.json({ error: 'Gagal membuat transaksi pembayaran.' }, { status: 502 });
+    const qrisString = buildDynamicQris(totalAmount);
+    if (!qrisString) {
+      return NextResponse.json(
+        { error: 'Pembayaran QRIS belum dikonfigurasi.' },
+        { status: 500 }
+      );
     }
 
-    // Save to database
+    const orderId =
+      'PG-' + Date.now().toString(36).toUpperCase() + Math.random().toString(36).substring(2, 6).toUpperCase();
     const payId = 'pay-' + Date.now().toString(36) + Math.random().toString(36).substring(2, 6);
+
     await client.execute({
-      sql: "INSERT INTO pg_payments (id, user_id, package, amount, proof_url, status, created_at, order_id, payment_method) VALUES (?, ?, ?, ?, '', 'pending', datetime('now'), ?, ?)",
-      args: [payId, userId, pkg, amount, orderId, method]
+      sql: "INSERT INTO pg_payments (id, user_id, package, amount, proof_url, status, created_at, order_id, payment_method) VALUES (?, ?, ?, ?, '', 'pending', datetime('now'), ?, 'qris')",
+      args: [payId, userId, pkg, totalAmount, orderId]
     });
 
     return NextResponse.json({
@@ -67,10 +81,12 @@ export async function POST(req: Request) {
       payment: {
         id: payId,
         order_id: orderId,
-        amount,
-        method,
+        amount: totalAmount,
+        base_amount: baseAmount,
+        unique_code: uniqueCode,
+        method: 'qris',
         package: pkg,
-        pakasir_data: pakasirData
+        qris_string: qrisString
       }
     });
   } catch (e: any) {

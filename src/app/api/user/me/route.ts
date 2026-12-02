@@ -1,14 +1,15 @@
 import { NextResponse } from 'next/server';
-import { getDbClient } from '../../../../lib/db';
+import { getDbClient, ensureSchema } from '../../../../lib/db';
 import { verifyToken } from '../../../../lib/auth';
 
 export async function GET(req: Request) {
   try {
     const decoded = verifyToken(req);
+    await ensureSchema();
     const client = getDbClient();
-    
+
     const userRes = await client.execute({
-      sql: 'SELECT id, email, full_name, studio_name, phone_number, name_last_updated, project_limit, unlimited_until, created_at, custom_logo, custom_domain, custom_logo_size FROM pg_users WHERE id = ? LIMIT 1',
+      sql: 'SELECT id, email, full_name, studio_name, phone_number, name_last_updated, project_limit, unlimited_until, created_at, custom_logo, custom_domain, custom_logo_size, trial_used_at FROM pg_users WHERE id = ? LIMIT 1',
       args: [decoded.userId]
     });
 
@@ -51,7 +52,8 @@ export async function GET(req: Request) {
         isEnterprise: isAdmin || (effProjectLimit as number) >= 999999,
         customLogo: user.custom_logo || null,
         customDomain: user.custom_domain || null,
-        customLogoSize: user.custom_logo_size || 60
+        customLogoSize: user.custom_logo_size || 60,
+        trialUsedAt: user.trial_used_at || null
       },
       stats: {
         projectCount
