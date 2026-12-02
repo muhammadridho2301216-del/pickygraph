@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getDbClient } from '../../../../lib/db';
 import { verifyTurnstile } from '../../../../lib/turnstile';
+import { sendMail } from '../../../../lib/mail';
 import bcrypt from 'bcryptjs';
 
 export async function POST(req: Request) {
@@ -39,20 +40,9 @@ export async function POST(req: Request) {
       args: [id, email, password_hash, full_name, studio_name || '', phone_number || '', verificationCode]
     });
 
-    const nodemailer = require('nodemailer');
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST || 'smtp.example.com',
-      port: Number(process.env.SMTP_PORT) || 587,
-      auth: {
-        user: process.env.SMTP_USER || 'test',
-        pass: process.env.SMTP_PASS || 'test'
-      }
-    });
-
     try {
-      if (process.env.SMTP_HOST) {
-        await transporter.sendMail({
-          from: `"Favora.pics" <${process.env.SMTP_FROM || process.env.SMTP_USER}>`,
+      {
+        await sendMail({
           to: email,
           subject: 'Kode Verifikasi Favora.pics',
           html: `
@@ -81,13 +71,11 @@ export async function POST(req: Request) {
             </div>
           `
         });
-      } else {
-        console.log(`[DEV ONLY] OTP for ${email} is: ${verificationCode}`);
       }
     } catch (e: any) {
       console.log('Failed to send email', e);
       await client.execute({ sql: 'DELETE FROM pg_users WHERE id = ?', args: [id] });
-      return NextResponse.json({ error: 'Gagal mengirim email OTP. Silakan pastikan password Brevo benar, atau coba gunakan Port 2525. (Error: ' + e.message + ')' }, { status: 500 });
+      return NextResponse.json({ error: 'Gagal mengirim email OTP. Silakan coba lagi sesaat lagi. (Error: ' + e.message + ')' }, { status: 500 });
     }
 
     return NextResponse.json({ message: 'Registration successful', userId: id, requiresVerification: true });

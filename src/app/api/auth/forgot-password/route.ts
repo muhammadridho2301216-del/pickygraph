@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getDbClient } from '../../../../lib/db';
+import { sendMail } from '../../../../lib/mail';
 
 export async function POST(req: Request) {
   try {
@@ -45,20 +46,9 @@ export async function POST(req: Request) {
       args: [verificationCode, user.id]
     });
 
-    const nodemailer = require('nodemailer');
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST || 'smtp.example.com',
-      port: Number(process.env.SMTP_PORT) || 587,
-      auth: {
-        user: process.env.SMTP_USER || 'test',
-        pass: process.env.SMTP_PASS || 'test'
-      }
-    });
-
     try {
-      if (process.env.SMTP_HOST) {
-        await transporter.sendMail({
-          from: `"Favora.pics" <${process.env.SMTP_FROM || process.env.SMTP_USER}>`,
+      {
+        await sendMail({
           to: email,
           subject: 'Pemulihan Kata Sandi Favora.pics',
           html: `
@@ -87,8 +77,6 @@ export async function POST(req: Request) {
             </div>
           `
         });
-      } else {
-        console.log(`[DEV ONLY] Reset Password OTP for ${email} is: ${verificationCode}`);
       }
     } catch (e: any) {
       console.log('Failed to send email', e);
