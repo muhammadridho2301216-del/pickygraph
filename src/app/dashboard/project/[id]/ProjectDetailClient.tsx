@@ -57,33 +57,87 @@ export default function ProjectDetailClient({ id }: { id: string }) {
 
   const handleDownloadZip = async () => {
     if (selections.length === 0) return;
-    
+
     setIsZipping(true);
     setZipProgress(0);
-    
+
+    // Ambil satu foto dengan retry (maks 3x, backoff eksponensial) untuk 429/5xx & error jaringan.
+    // Nama file asli diambil dari header Content-Disposition proxy bila tersedia.
+    const fetchPhoto = async (fileUrl: string, index: number): Promise<{ blob: Blob; name: string }> => {
+      let lastError: Error = new Error('Unknown error');
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        try {
+          const res = await fetch(fileUrl);
+          if (res.ok) {
+            const blob = await res.blob();
+            const disposition = res.headers.get('Content-Disposition') || '';
+            const match = disposition.match(/filename="?([^";]+)"?/i);
+            return { blob, name: match ? match[1] : `Pilihan_${index + 1}.jpg` };
+          }
+          lastError = new Error(`HTTP ${res.status}`);
+          if (res.status !== 429 && res.status < 500) break; // 4xx lain tidak perlu retry
+        } catch (err: any) {
+          lastError = err;
+        }
+        if (attempt < 3) {
+          await new Promise((r) => setTimeout(r, 1000 * Math.pow(2, attempt - 1)));
+        }
+      }
+      throw lastError;
+    };
+
+    const failed: string[] = [];
+    let succeeded = 0;
+
     try {
       const zip = new JSZip();
       const folderName = `Pilihan_${project.client_name.replace(/\s+/g, '_')}`;
       const folder = zip.folder(folderName);
-      
+      const usedNames = new Set<string>();
+
       for (let i = 0; i < selections.length; i++) {
         const fileUrl = selections[i];
-        
-        // Fetch the photo as a Blob
-        const res = await fetch(fileUrl);
-        if (!res.ok) throw new Error(`Gagal mengunduh foto ke-${i + 1}`);
-        const blob = await res.blob();
-        
-        folder?.file(`Pilihan_${i + 1}.jpg`, blob);
-        
-        // Update progress
+        try {
+          const { blob, name } = await fetchPhoto(fileUrl, i);
+
+          // Hindari nama ganda di dalam ZIP
+          let finalName = name;
+          let counter = 2;
+          while (usedNames.has(finalName)) {
+            const dot = name.lastIndexOf('.');
+            finalName = dot > 0 ? `${name.slice(0, dot)}_${counter}${name.slice(dot)}` : `${name}_${counter}`;
+            counter++;
+          }
+          usedNames.add(finalName);
+
+          folder?.file(finalName, blob);
+          succeeded++;
+        } catch (err) {
+          // Satu foto gagal TIDAK membatalkan seluruh ZIP — catat dan lanjut
+          console.error(`Gagal mengunduh foto ke-${i + 1}:`, err);
+          failed.push(`Foto ke-${i + 1}`);
+        }
+
         setZipProgress(Math.round(((i + 1) / selections.length) * 100));
       }
-      
-      // Generate ZIP file
+
+      if (succeeded === 0) {
+        showAlert('Gagal', 'Semua foto gagal diunduh. Periksa koneksi Anda lalu coba lagi.', 'error');
+        return;
+      }
+
       const zipBlob = await zip.generateAsync({ type: 'blob' });
       saveAs(zipBlob, `${folderName}_${project.title.replace(/\s+/g, '_')}.zip`);
-      
+
+      if (failed.length > 0) {
+        showAlert(
+          'Selesai Sebagian',
+          `${succeeded} dari ${selections.length} foto berhasil dimasukkan ke ZIP. Yang gagal: ${failed.join(', ')}. Silakan unduh ulang foto yang gagal secara manual.`,
+          'warning'
+        );
+      } else {
+        showAlert('Berhasil', `${succeeded} foto berhasil diunduh sebagai ZIP.`, 'success');
+      }
     } catch (err: any) {
       showAlert('Gagal', 'Gagal membuat file ZIP: ' + err.message, 'error');
     } finally {
