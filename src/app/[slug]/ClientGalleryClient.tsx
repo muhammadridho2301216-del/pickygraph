@@ -50,8 +50,9 @@ export default function ClientGalleryClient({ slug }: { slug: string }) {
         setProject(prj);
         setDbSelections(data.selections || []);
         
-        // Cek jika tidak ada password, langsung bypass
-        if (!prj.client_password) {
+        // Galeri terbuka bila proyek tidak berpassword, atau cookie unlock
+        // dari server masih valid (status ditentukan server, bukan browser)
+        if (!prj.has_password || prj.unlocked) {
           setIsAuthenticated(true);
         }
         setLoading(false);
@@ -136,13 +137,24 @@ export default function ClientGalleryClient({ slug }: { slug: string }) {
     }
   }, [isAuthenticated, project?.id]);
 
-  const handlePasswordSubmit = (e: React.FormEvent) => {
+  const handlePasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (passwordInput === project?.client_password) {
+    setPasswordError('');
+    try {
+      // Password diverifikasi DI SERVER; server membalas cookie unlock httpOnly
+      const res = await fetch(`/api/gallery/${slug}/unlock`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: passwordInput })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setPasswordError(data.error || 'Password salah. Silakan coba lagi.');
+        return;
+      }
       setIsAuthenticated(true);
-      setPasswordError('');
-    } else {
-      setPasswordError('Password salah. Silakan coba lagi.');
+    } catch {
+      setPasswordError('Terjadi kesalahan. Silakan coba lagi.');
     }
   };
 
