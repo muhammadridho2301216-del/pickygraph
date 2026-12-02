@@ -121,13 +121,39 @@ export async function GET(req: Request) {
 
     const meta = await metaRes.json();
 
-    const downloadRes = await fetch(
+    // Unduh media: jalur utama Drive API (alt=media). Bila Google menolak
+    // jalur API dari IP server (halaman blokir "Sorry..." 403 — teramati
+    // 2 Des 2026: metadata lolos, media diblokir per-IP), jatuh ke jalur
+    // unduh publik drive.usercontent.google.com yang dipakai Drive sendiri
+    // untuk file berbagi publik (model berbagi folder galeri memang publik).
+    let downloadRes = await fetch(
       `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media&key=${API_KEY}`
     );
 
     if (!downloadRes.ok || !downloadRes.body) {
-      console.error('Download proxy: unduh media Drive gagal untuk file', fileId, 'status', downloadRes.status);
-      return NextResponse.json({ error: 'Gagal mengunduh file' }, { status: 502 });
+      console.warn(
+        'Download proxy: jalur API gagal untuk file', fileId, 'status', downloadRes.status,
+        '— mencoba jalur usercontent'
+      );
+      if (downloadRes.body) {
+        try { await downloadRes.body.cancel(); } catch { /* abaikan */ }
+      }
+      const fallbackRes = await fetch(
+        `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download&authuser=0`,
+        {
+          headers: {
+            'User-Agent':
+              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
+          }
+        }
+      );
+      const fbType = (fallbackRes.headers.get('content-type') || '').toLowerCase();
+      if (fallbackRes.ok && fallbackRes.body && !fbType.includes('text/html')) {
+        downloadRes = fallbackRes;
+      } else {
+        console.error('Download proxy: jalur usercontent juga gagal untuk file', fileId, 'status', fallbackRes.status, 'tipe', fbType);
+        return NextResponse.json({ error: 'Gagal mengunduh file' }, { status: 502 });
+      }
     }
 
     const contentType = meta.mimeType || downloadRes.headers.get('content-type') || 'image/jpeg';
