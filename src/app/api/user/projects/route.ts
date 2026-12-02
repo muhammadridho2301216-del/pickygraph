@@ -35,7 +35,12 @@ export async function GET(req: Request) {
     });
     return NextResponse.json({ projects: result.rows });
   } catch (e: any) {
-    return NextResponse.json({ error: e.message }, { status: 401 });
+    // Bedakan error auth (401) dari error server/DB (500) — jangan telan semua jadi 401
+    if (e.message === 'Unauthorized' || e.message === 'Invalid token') {
+      return NextResponse.json({ error: e.message }, { status: 401 });
+    }
+    console.error('GET /api/user/projects error:', e);
+    return NextResponse.json({ error: 'Terjadi kesalahan internal server' }, { status: 500 });
   }
 }
 

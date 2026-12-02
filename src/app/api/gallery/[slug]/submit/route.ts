@@ -1,8 +1,9 @@
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { getDbClient } from '../../../../../lib/db';
-import { genId } from '../../../../../lib/turso';
+import { genId } from '../../../../../lib/id';
+import { galleryCookieName, verifyGalleryUnlock } from '../../../../../lib/gallery-auth';
 
-export async function POST(req: Request, { params }: { params: Promise<{ slug: string }> }) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params;
     if (!slug) {
@@ -20,12 +21,25 @@ export async function POST(req: Request, { params }: { params: Promise<{ slug: s
 
     // Verifikasi Project
     const prjRes = await client.execute({
-      sql: 'SELECT id, status FROM pg_projects WHERE slug = ? AND id = ? LIMIT 1',
+      sql: 'SELECT id, status, client_password FROM pg_projects WHERE slug = ? AND id = ? LIMIT 1',
       args: [slug, projectId]
     });
-    
+
     if (prjRes.rows.length === 0) {
       return NextResponse.json({ error: 'Project tidak valid' }, { status: 404 });
+    }
+
+    // Proyek berpassword: submit WAJIB membawa cookie unlock yang valid
+    // (bukti password sudah diverifikasi di server lewat endpoint unlock)
+    const storedPassword = (prjRes.rows[0].client_password as string) || '';
+    if (storedPassword) {
+      const unlockToken = req.cookies.get(galleryCookieName(slug))?.value;
+      if (!verifyGalleryUnlock(unlockToken, slug, String(projectId))) {
+        return NextResponse.json(
+          { error: 'Galeri terkunci. Masukkan password galeri terlebih dahulu.' },
+          { status: 401 }
+        );
+      }
     }
 
     if (prjRes.rows[0].status === 'completed' || prjRes.rows[0].status === 'submitted') {
