@@ -58,7 +58,13 @@ async function buildAllowedFileIds(apiKey: string): Promise<Set<string>> {
         `https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents+and+trashed=false` +
         `&fields=nextPageToken,files(id)&pageSize=1000&key=${apiKey}` +
         (pageToken ? `&pageToken=${pageToken}` : '');
-      const listRes = await fetch(listUrl);
+      let listRes: Response;
+      try {
+        listRes = await fetch(listUrl, { signal: AbortSignal.timeout(20000) });
+      } catch (e) {
+        console.error('Download proxy: listing folder timeout/error', folderId, e);
+        break;
+      }
       if (!listRes.ok) {
         console.error('Download proxy: gagal listing folder', folderId, 'status', listRes.status);
         break;
@@ -108,7 +114,8 @@ export async function GET(req: Request) {
 
     // Metadata untuk header respons (nama, tipe, ukuran)
     const metaRes = await fetch(
-      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=name,mimeType,size&key=${API_KEY}`
+      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=name,mimeType,size&key=${API_KEY}`,
+      { signal: AbortSignal.timeout(15000) }
     );
 
     if (!metaRes.ok) {
@@ -126,25 +133,36 @@ export async function GET(req: Request) {
     // 2 Des 2026: metadata lolos, media diblokir per-IP), jatuh ke jalur
     // unduh publik drive.usercontent.google.com yang dipakai Drive sendiri
     // untuk file berbagi publik (model berbagi folder galeri memang publik).
-    let downloadRes = await fetch(
-      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media&key=${API_KEY}`
-    );
-
-    if (!downloadRes.ok || !downloadRes.body) {
-      console.warn(
-        'Download proxy: jalur API gagal untuk file', fileId, 'status', downloadRes.status,
-        '— mencoba jalur usercontent'
+    // Kedua jalur diberi timeout: Google bisa menahan (tarpit) respons
+    // jalur API hingga menit-an untuk IP yang diblokir — tanpa timeout,
+    // fallback tidak pernah sempat dimulai.
+    let downloadRes: Response | null = null;
+    try {
+      downloadRes = await fetch(
+        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media&key=${API_KEY}`,
+        { signal: AbortSignal.timeout(20000) }
       );
-      if (downloadRes.body) {
-        try { await downloadRes.body.cancel(); } catch { /* abaikan */ }
+      if (!downloadRes.ok || !downloadRes.body) {
+        console.warn('Download proxy: jalur API gagal untuk file', fileId, 'status', downloadRes.status, '— mencoba jalur usercontent');
+        if (downloadRes.body) {
+          try { await downloadRes.body.cancel(); } catch { /* abaikan */ }
+        }
+        downloadRes = null;
       }
+    } catch (e: any) {
+      console.warn('Download proxy: jalur API error/timeout untuk file', fileId, '—', e?.name || e, '— mencoba jalur usercontent');
+      downloadRes = null;
+    }
+
+    if (!downloadRes) {
       const fallbackRes = await fetch(
         `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download&authuser=0`,
         {
           headers: {
             'User-Agent':
               'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36'
-          }
+          },
+          signal: AbortSignal.timeout(30000)
         }
       );
       const fbType = (fallbackRes.headers.get('content-type') || '').toLowerCase();
