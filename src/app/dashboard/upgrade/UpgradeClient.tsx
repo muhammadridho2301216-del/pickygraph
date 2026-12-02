@@ -4,17 +4,13 @@ import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useAuth } from '../../../context/AuthContext';
 import { useModal } from '../../../context/ModalContext';
-import { CheckCircle, ShieldCheck, Copy, Loader2, QrCode, Building2, CreditCard, FileText, ArrowRight } from 'lucide-react';
+import { CheckCircle, ShieldCheck, Loader2, QrCode, CreditCard, FileText, ArrowRight } from 'lucide-react';
 import QRCode from 'qrcode';
 
-type PaymentMethod = 'qris' | 'bni_va' | 'bri_va' | 'cimb_niaga_va' | 'permata_va';
+type PaymentMethod = 'qris';
 
 const METHODS: { id: PaymentMethod; label: string; icon: React.ReactNode }[] = [
   { id: 'qris', label: 'QRIS Dinamis', icon: <QrCode size={18} /> },
-  { id: 'bni_va', label: 'BNI VA', icon: <Building2 size={18} /> },
-  { id: 'bri_va', label: 'BRI VA', icon: <Building2 size={18} /> },
-  { id: 'cimb_niaga_va', label: 'CIMB Niaga VA', icon: <Building2 size={18} /> },
-  { id: 'permata_va', label: 'Permata VA', icon: <Building2 size={18} /> },
 ];
 
 export default function UpgradeClient() {
@@ -32,9 +28,11 @@ export default function UpgradeClient() {
   const [paymentData, setPaymentData] = useState<any>(null);
   const [latestPayment, setLatestPayment] = useState<any>(null);
   const [qrDataUrl, setQrDataUrl] = useState('');
-  const [paymentStatus, setPaymentStatus] = useState<'idle' | 'waiting' | 'completed'>('idle');
+  const [paymentStatus, setPaymentStatus] = useState<'idle' | 'waiting' | 'verifying' | 'completed'>('idle');
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
-  const [copiedVa, setCopiedVa] = useState(false);
+  const [isConfirming, setIsConfirming] = useState(false);
+  const [trialInfo, setTrialInfo] = useState<{ eligible: boolean; trialUsedAt: string | null } | null>(null);
+  const [isActivatingTrial, setIsActivatingTrial] = useState(false);
 
   const getStatusText = () => {
     const limit = user?.projectLimit || 2;
@@ -58,6 +56,16 @@ export default function UpgradeClient() {
           if (data.payment) setLatestPayment(data.payment);
         })
         .catch(err => console.error(err));
+      fetch('/api/user/trial', {
+        headers: { Authorization: `Bearer ${token}` }
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data && typeof data.eligible === 'boolean') {
+            setTrialInfo({ eligible: data.eligible, trialUsedAt: data.trialUsedAt || null });
+          }
+        })
+        .catch(err => console.error(err));
     }
     return () => {
       if (pollingRef.current) clearInterval(pollingRef.current);
@@ -76,11 +84,11 @@ export default function UpgradeClient() {
       currentProgress += Math.floor(Math.random() * 12) + 8;
       if (currentProgress >= 90) {
         currentProgress = 90;
-        setLoadingStepText('Menunggu respon akhir server Pakasir...');
+        setLoadingStepText('Menyiapkan kode QRIS...');
       } else if (currentProgress >= 65) {
-        setLoadingStepText('Menggenerasi kode QRIS & nomor Virtual Account...');
+        setLoadingStepText('Menggenerasi kode QRIS dinamis...');
       } else if (currentProgress >= 35) {
-        setLoadingStepText('Menghubungkan ke API Pakasir Payment Gateway...');
+        setLoadingStepText('Membuat order pembayaran...');
       }
       setLoadingProgress(currentProgress);
     }, 220);
@@ -112,36 +120,13 @@ export default function UpgradeClient() {
       setPaymentData(data.payment);
       setPaymentStatus('waiting');
 
-      const getPakasirObj = (pakasirData: any) => {
-        if (!pakasirData) return null;
-        if (typeof pakasirData === 'string') {
-          try { return JSON.parse(pakasirData); } catch { return pakasirData; }
-        }
-        if (pakasirData.data && typeof pakasirData.data === 'object') return pakasirData.data;
-        if (pakasirData.payment && typeof pakasirData.payment === 'object') return pakasirData.payment;
-        if (pakasirData.transaction && typeof pakasirData.transaction === 'object') return pakasirData.transaction;
-        return pakasirData;
-      };
-
-      const getQrisString = (pakasirData: any): string => {
-        const obj = getPakasirObj(pakasirData);
-        if (!obj) return '';
-        if (typeof obj === 'string') return obj;
-        return obj.qris_string || obj.qr_string || obj.qris || obj.qr_code || obj.qris_content || obj.payment_number || obj.qr_url || obj.url || '';
-      };
-
-      // Generate QR code if QRIS
-      if (selectedMethod === 'qris' && data.payment.pakasir_data) {
-        const qrRaw = getQrisString(data.payment.pakasir_data);
-        if (qrRaw.startsWith('http://') || qrRaw.startsWith('https://')) {
-          setQrDataUrl(qrRaw);
-        } else if (qrRaw) {
-          try {
-            const url = await QRCode.toDataURL(qrRaw, { width: 280, margin: 2 });
-            setQrDataUrl(url);
-          } catch {
-            setQrDataUrl(`https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(qrRaw)}`);
-          }
+      // Render QR dari string QRIS dinamis yang dibuat server
+      if (data.payment.qris_string) {
+        try {
+          const url = await QRCode.toDataURL(data.payment.qris_string, { width: 280, margin: 2 });
+          setQrDataUrl(url);
+        } catch {
+          setQrDataUrl(`https://api.qrserver.com/v1/create-qr-code/?size=280x280&data=${encodeURIComponent(data.payment.qris_string)}`);
         }
       }
 
@@ -171,6 +156,12 @@ export default function UpgradeClient() {
           setPaymentStatus('completed');
           if (pollingRef.current) clearInterval(pollingRef.current);
           await refreshUser();
+        } else if (data.status === 'verifying') {
+          setPaymentStatus('verifying');
+        } else if (data.status === 'rejected') {
+          if (pollingRef.current) clearInterval(pollingRef.current);
+          showAlert('Pembayaran Ditolak', 'Pembayaran Anda tidak lolos verifikasi admin. Silakan hubungi admin bila Anda merasa sudah membayar.', 'error');
+          handleReset();
         }
       } catch (e) {
         console.error('[Polling Error]', e);
@@ -178,53 +169,46 @@ export default function UpgradeClient() {
     }, 5000);
   };
 
-  const getVaNumber = () => {
-    if (!paymentData?.pakasir_data) return '';
-    let obj = paymentData.pakasir_data;
-
-    // If stringified JSON, parse it first
-    if (typeof obj === 'string') {
-      try {
-        obj = JSON.parse(obj);
-      } catch {
-        const trimmed = obj.trim();
-        if (/^\d+$/.test(trimmed)) return trimmed;
-      }
+  const handleConfirmPaid = async () => {
+    if (!paymentData?.order_id || !token) return;
+    setIsConfirming(true);
+    try {
+      const res = await fetch('/api/user/payment-confirm', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({ order_id: paymentData.order_id })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal mengirim konfirmasi');
+      setPaymentStatus('verifying');
+      showAlert('Terkirim', 'Konfirmasi pembayaran terkirim. Admin akan memverifikasi pembayaran Anda, lalu paket otomatis aktif.', 'success');
+    } catch (e: any) {
+      showAlert('Gagal', e.message, 'error');
+    } finally {
+      setIsConfirming(false);
     }
-
-    // Unwrap nested objects if any
-    const target = obj?.data || obj?.payment || obj?.transaction || obj;
-
-    if (!target) return '';
-    if (typeof target === 'number') return String(target);
-    if (typeof target === 'string') {
-      const trimmed = target.trim();
-      if (/^\d+$/.test(trimmed)) return trimmed;
-    }
-
-    // Check all possible Pakasir VA response keys (including payment_code & payment_number)
-    const candidate =
-      target.payment_code ||
-      target.payment_number ||
-      target.va_number ||
-      target.virtual_account ||
-      target.account_number ||
-      target.pay_code ||
-      target.code ||
-      target.va ||
-      target.number ||
-      target.nomor_va ||
-      '';
-
-    return String(candidate).trim();
   };
 
-  const handleCopyVa = () => {
-    const va = getVaNumber();
-    if (va) {
-      navigator.clipboard.writeText(String(va));
-      setCopiedVa(true);
-      setTimeout(() => setCopiedVa(false), 3000);
+  const handleActivateTrial = async () => {
+    if (!token) return;
+    setIsActivatingTrial(true);
+    try {
+      const res = await fetch('/api/user/trial', {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal mengaktifkan trial');
+      setTrialInfo({ eligible: false, trialUsedAt: new Date().toISOString() });
+      await refreshUser();
+      showAlert('Trial Aktif', 'Free trial paket Medium Anda aktif selama 7 hari. Selamat mencoba!', 'success');
+    } catch (e: any) {
+      showAlert('Gagal', e.message, 'error');
+    } finally {
+      setIsActivatingTrial(false);
     }
   };
 
@@ -234,7 +218,6 @@ export default function UpgradeClient() {
     setQrDataUrl('');
     setPaymentStatus('idle');
     setSelectedPackage(null);
-    setCopiedVa(false);
   };
 
   return (
@@ -287,7 +270,7 @@ export default function UpgradeClient() {
           </div>
           <h2 style={{ fontSize: '1.75rem', marginBottom: '0.5rem', color: '#10b981' }}>Pembayaran Berhasil!</h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '1rem', marginBottom: '2rem' }}>
-            Akun Anda telah di-upgrade ke paket <strong>{paymentData?.package === 'medium' ? 'Medium' : 'Premium'}</strong> via Pakasir Payment Gateway.
+            Akun Anda telah di-upgrade ke paket <strong>{paymentData?.package === 'medium' ? 'Medium' : 'Premium'}</strong> via pembayaran QRIS.
           </p>
           <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
             <a href={`/dashboard/invoice?id=${paymentData?.id}`} className="btn-primary" style={{ padding: '0.875rem 2rem' }}>
@@ -298,7 +281,7 @@ export default function UpgradeClient() {
             </a>
           </div>
         </div>
-      ) : paymentStatus === 'waiting' ? (
+      ) : paymentStatus === 'waiting' || paymentStatus === 'verifying' ? (
         /* Waiting for Payment Screen */
         <div className="glass-panel animate-fade-in" style={{ padding: '2.5rem 1.5rem', borderRadius: '1.5rem', textAlign: 'center', border: '1px solid var(--primary)' }}>
           <h2 style={{ fontSize: '1.75rem', marginBottom: '0.5rem' }}>Menunggu Pembayaran</h2>
@@ -309,41 +292,38 @@ export default function UpgradeClient() {
             Rp {paymentData?.amount?.toLocaleString('id-ID')}
           </p>
 
-          {selectedMethod === 'qris' ? (
-            <div style={{ marginBottom: '2rem' }}>
-              <div style={{ background: '#ffffff', padding: '1rem', display: 'inline-block', borderRadius: '1rem', boxShadow: '0 8px 30px rgba(0,0,0,0.3)', maxWidth: '100%' }}>
-                {qrDataUrl ? (
-                  <img src={qrDataUrl} alt="QRIS" style={{ width: '100%', maxWidth: '260px', height: 'auto', display: 'block', margin: '0 auto' }} />
-                ) : (
-                  <div style={{ width: 260, height: 260, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9ca3af' }}>
-                    <Loader2 className="animate-spin" size={32} />
-                  </div>
-                )}
-              </div>
-              <p style={{ color: 'var(--text-secondary)', marginTop: '1rem', fontSize: '0.85rem' }}>
-                Scan QR code di atas menggunakan e-wallet (GoPay, OVO, Dana, ShopeePay) atau Mobile Banking.
+          <div style={{ marginBottom: '2rem' }}>
+            <div style={{ background: '#ffffff', padding: '1rem', display: 'inline-block', borderRadius: '1rem', boxShadow: '0 8px 30px rgba(0,0,0,0.3)', maxWidth: '100%' }}>
+              {qrDataUrl ? (
+                <img src={qrDataUrl} alt="QRIS" style={{ width: '100%', maxWidth: '260px', height: 'auto', display: 'block', margin: '0 auto' }} />
+              ) : (
+                <div style={{ width: 260, height: 260, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#9ca3af' }}>
+                  <Loader2 className="animate-spin" size={32} />
+                </div>
+              )}
+            </div>
+            <p style={{ color: 'var(--text-secondary)', marginTop: '1rem', fontSize: '0.85rem' }}>
+              Scan QR code di atas menggunakan e-wallet (GoPay, OVO, Dana, ShopeePay) atau Mobile Banking.
+            </p>
+            {paymentData?.unique_code ? (
+              <p style={{ color: 'var(--text-secondary)', marginTop: '0.5rem', fontSize: '0.85rem' }}>
+                Nominal sudah termasuk kode unik <strong style={{ color: 'var(--text-primary)' }}>{paymentData.unique_code}</strong> — bayar <strong style={{ color: 'var(--text-primary)' }}>persis</strong> sesuai nominal di atas agar mudah diverifikasi admin.
               </p>
+            ) : null}
+          </div>
+
+          {paymentStatus === 'verifying' ? (
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: 'var(--primary)', backgroundColor: 'rgba(44, 176, 212, 0.1)', padding: '0.5rem 1rem', borderRadius: '2rem', marginBottom: '1.5rem' }}>
+              <Loader2 className="animate-spin" size={16} />
+              <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Pembayaran sedang diverifikasi admin. Paket aktif otomatis setelah terverifikasi.</span>
             </div>
           ) : (
-            <div style={{ marginBottom: '2rem' }}>
-              <p style={{ color: 'var(--text-secondary)', marginBottom: '1rem', fontSize: '0.85rem' }}>
-                Transfer ke nomor Virtual Account berikut:
-              </p>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-                <div style={{ fontSize: '1.5rem', fontFamily: 'monospace', background: 'var(--bg-dark)', padding: '0.875rem 1.5rem', borderRadius: '0.75rem', color: 'var(--primary)', fontWeight: 800, letterSpacing: '0.05em', border: '1px solid var(--border)', maxWidth: '100%', wordBreak: 'break-all' }}>
-                  {getVaNumber() || 'Loading...'}
-                </div>
-                <button onClick={handleCopyVa} className={copiedVa ? 'btn-primary' : 'btn-outline'} style={{ padding: '0.75rem 1.25rem' }}>
-                  {copiedVa ? <><CheckCircle size={18} /> Tersalin!</> : <><Copy size={18} /> Salin VA</>}
-                </button>
-              </div>
+            <div style={{ marginBottom: '1.5rem' }}>
+              <button onClick={handleConfirmPaid} disabled={isConfirming} className="btn-primary" style={{ padding: '0.875rem 2rem' }}>
+                {isConfirming ? <><Loader2 className="animate-spin" size={18} /> Mengirim...</> : <><CheckCircle size={18} /> Saya Sudah Bayar</>}
+              </button>
             </div>
           )}
-
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', color: 'var(--primary)', backgroundColor: 'rgba(44, 176, 212, 0.1)', padding: '0.5rem 1rem', borderRadius: '2rem', marginBottom: '1.5rem' }}>
-            <Loader2 className="animate-spin" size={16} />
-            <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Menunggu konfirmasi pembayaran otomatis dari Pakasir...</span>
-          </div>
 
           <div>
             <button onClick={handleReset} className="btn-outline" style={{ fontSize: '0.85rem', padding: '0.5rem 1.5rem' }}>
@@ -354,6 +334,21 @@ export default function UpgradeClient() {
       ) : (
         /* Package Selection Grid */
         <>
+          {/* Free Trial Card */}
+          {trialInfo?.eligible && (
+            <div className="glass-panel animate-fade-in" style={{ padding: '1.75rem 2rem', borderRadius: '1.25rem', marginBottom: '2.5rem', border: '1px solid var(--primary)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.25rem' }}>
+              <div>
+                <h3 style={{ fontSize: '1.25rem', fontWeight: 800, marginBottom: '0.25rem', color: 'var(--text-primary)' }}>Free Trial — Paket Medium 7 Hari</h3>
+                <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', margin: 0 }}>
+                  Coba semua fitur Medium (10 project aktif) gratis selama 7 hari. Sekali per akun, tanpa pembayaran.
+                </p>
+              </div>
+              <button onClick={handleActivateTrial} disabled={isActivatingTrial} className="btn-primary" style={{ padding: '0.75rem 1.5rem', fontSize: '0.875rem' }}>
+                {isActivatingTrial ? <><Loader2 className="animate-spin" size={16} /> Mengaktifkan...</> : 'Aktifkan Free Trial'}
+              </button>
+            </div>
+          )}
+
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem', marginBottom: '3rem' }}>
             {/* Medium Plan */}
             {(!user?.projectLimit || user.projectLimit < 10) && (
@@ -468,7 +463,7 @@ export default function UpgradeClient() {
             <div className="glass-panel-elevated animate-fade-in" style={{ padding: '2rem 1.5rem', borderRadius: '1.25rem', border: '1px solid var(--primary)' }}>
               <h2 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: '0.25rem', textAlign: 'center' }}>Pilih Metode Pembayaran</h2>
               <p style={{ color: 'var(--text-secondary)', marginBottom: '1.75rem', textAlign: 'center', fontSize: '0.9rem' }}>
-                Paket <strong>{selectedPackage === 'medium' ? 'Medium' : 'Premium'}</strong> — Rp {selectedPackage === 'medium' ? '25.000' : '50.000'} (Otomatis via Pakasir)
+                Paket <strong>{selectedPackage === 'medium' ? 'Medium' : 'Premium'}</strong> — Rp {selectedPackage === 'medium' ? '25.000' : '50.000'} (QRIS — diverifikasi admin)
               </p>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: '0.75rem', marginBottom: '1.75rem' }}>

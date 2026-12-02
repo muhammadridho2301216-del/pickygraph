@@ -73,6 +73,7 @@ export default function AdminClient() {
 // ======================= PAYMENTS TAB =======================
 function PaymentsTab({ token }: { token: string | null }) {
   const [payments, setPayments] = useState<any[]>([]);
+  const [verifyingId, setVerifyingId] = useState<string | null>(null);
 
   const fetchPayments = async () => {
     try {
@@ -84,10 +85,28 @@ function PaymentsTab({ token }: { token: string | null }) {
 
   useEffect(() => { fetchPayments(); }, []);
 
+  const handleVerify = async (paymentId: string, action: 'approve' | 'reject') => {
+    setVerifyingId(paymentId);
+    try {
+      const res = await fetch('/api/admin/payments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ payment_id: paymentId, action })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal memverifikasi');
+      await fetchPayments();
+    } catch (e) {
+      console.error(e);
+    } finally {
+      setVerifyingId(null);
+    }
+  };
+
   return (
     <div className="glass-panel animate-fade-in" style={{ padding: '1.75rem', borderRadius: '1.25rem' }}>
       <h2 style={{ fontSize: '1.35rem', fontWeight: 800, marginBottom: '0.25rem' }}>Riwayat Transaksi</h2>
-      <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: '1.5rem' }}>Semua transaksi diproses otomatis melalui Pakasir Payment Gateway.</p>
+      <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginBottom: '1.5rem' }}>Pembayaran QRIS diverifikasi manual: cocokkan nominal (termasuk kode unik) dengan mutasi, lalu setujui atau tolak.</p>
       <div className="table-responsive-wrapper">
       <table style={{ width: '100%', minWidth: '650px', borderCollapse: 'collapse' }}>
         <thead>
@@ -99,6 +118,7 @@ function PaymentsTab({ token }: { token: string | null }) {
             <th style={{ padding: '1rem' }}>Status</th>
             <th style={{ padding: '1rem' }}>Waktu</th>
             <th style={{ padding: '1rem' }}>Invoice</th>
+            <th style={{ padding: '1rem' }}>Verifikasi</th>
           </tr>
         </thead>
         <tbody>
@@ -116,7 +136,7 @@ function PaymentsTab({ token }: { token: string | null }) {
                   backgroundColor: p.status === 'completed' ? 'rgba(16, 185, 129, 0.2)' : p.status === 'pending' ? 'rgba(245, 158, 11, 0.2)' : 'rgba(239, 68, 68, 0.2)',
                   color: p.status === 'completed' ? '#10b981' : p.status === 'pending' ? '#f59e0b' : '#ef4444'
                 }}>
-                  {p.status === 'completed' ? 'Lunas' : p.status === 'pending' ? 'Menunggu' : p.status}
+                  {p.status === 'completed' ? 'Lunas' : p.status === 'pending' ? 'Menunggu' : p.status === 'verifying' ? 'Perlu Verifikasi' : p.status}
                 </span>
               </td>
               <td style={{ padding: '1rem', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
@@ -127,9 +147,21 @@ function PaymentsTab({ token }: { token: string | null }) {
                   <a href={`/dashboard/admin/receipt?id=${p.id}`} style={{ color: 'var(--primary)', textDecoration: 'underline', fontSize: '0.875rem' }}>Lihat Struk</a>
                 )}
               </td>
+              <td style={{ padding: '1rem' }}>
+                {(p.status === 'pending' || p.status === 'verifying') && (
+                  <span style={{ display: 'flex', gap: '0.5rem' }}>
+                    <button onClick={() => handleVerify(p.id, 'approve')} disabled={verifyingId === p.id} className="btn-primary" style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem' }}>
+                      {verifyingId === p.id ? '...' : 'Setujui'}
+                    </button>
+                    <button onClick={() => handleVerify(p.id, 'reject')} disabled={verifyingId === p.id} className="btn-outline" style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem', borderColor: '#ef4444', color: '#ef4444' }}>
+                      Tolak
+                    </button>
+                  </span>
+                )}
+              </td>
             </tr>
           ))}
-          {payments.length === 0 && <tr><td colSpan={7} style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-secondary)' }}>Belum ada transaksi</td></tr>}
+          {payments.length === 0 && <tr><td colSpan={8} style={{ padding: "2rem", textAlign: "center", color: "var(--text-secondary)" }}>Belum ada transaksi</td></tr>}
         </tbody>
       </table>
       </div>

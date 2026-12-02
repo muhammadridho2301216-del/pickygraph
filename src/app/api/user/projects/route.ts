@@ -19,13 +19,26 @@ export async function GET(req: Request) {
       if (projRes.rows.length === 0) return NextResponse.json({ error: 'Project not found' }, { status: 404 });
       
       const selRes = await client.execute({
-        sql: 'SELECT photo_url FROM pg_selections WHERE project_id = ? ORDER BY id ASC',
+        sql: 'SELECT photo_id, photo_url FROM pg_selections WHERE project_id = ? ORDER BY id ASC',
         args: [id]
       });
-      
-      return NextResponse.json({ 
-        project: projRes.rows[0], 
-        selections: selRes.rows.map(r => r.photo_url) 
+
+      // Kanonikalisasi URL unduhan dari photo_id: data lama menyimpan URL
+      // domain usang (pickygraph.rfx.web.id sudah mati, pickygraph.biz.id
+      // redirect) dan sebagian URL thumbnail lh3 yang kedaluwarsa — semuanya
+      // membuat unduhan fotografer gagal / berisi error. URL relatif
+      // /api/download selalu menunjuk proxy di domain yang sedang aktif.
+      const selections = selRes.rows.map(r => {
+        const pid = String(r.photo_id || '');
+        if (/^[A-Za-z0-9_-]{10,}$/.test(pid)) {
+          return `/api/download?fileId=${pid}`;
+        }
+        return r.photo_url;
+      });
+
+      return NextResponse.json({
+        project: projRes.rows[0],
+        selections
       });
     }
 

@@ -16,6 +16,7 @@ type User = {
   customLogo: string | null;
   customDomain: string | null;
   customLogoSize?: number;
+  trialUsedAt?: string | null;
 };
 
 type AuthContextType = {
