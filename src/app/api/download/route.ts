@@ -3,9 +3,19 @@ import { getDbClient } from '../../../lib/db';
 
 export const maxDuration = 60;
 
-// Cache daftar folder Drive milik proyek terdaftar (untuk otorisasi unduhan)
-let folderCache: { ids: Set<string>; at: number } | null = null;
-const FOLDER_CACHE_TTL = 60_000;
+// ---------------------------------------------------------------------------
+// Otorisasi unduhan.
+// Drive API TIDAK mengembalikan field `parents` untuk akses via API key,
+// jadi keanggotaan folder tidak bisa dicek per-file lewat metadata.
+// Sebagai gantinya dibangun indeks file yang boleh diunduh:
+//   (1) photo_id yang sudah tersimpan di pg_selections, dan
+//   (2) file anak langsung dari folder Drive milik proyek terdaftar
+//       (persis model listing yang dipakai galeri klien).
+// Indeks di-cache 5 menit; file yang baru ditambahkan ke folder bisa
+// tertunda maksimal selama itu sebelum bisa diunduh.
+// ---------------------------------------------------------------------------
+const INDEX_TTL = 5 * 60_000;
+let allowedCache: { ids: Set<string>; at: number } | null = null;
 
 function extractFolderId(raw: string): string {
   if (!raw) return '';
@@ -22,20 +32,54 @@ function extractFolderId(raw: string): string {
   return raw;
 }
 
-async function getRegisteredFolderIds(): Promise<Set<string>> {
-  if (folderCache && Date.now() - folderCache.at < FOLDER_CACHE_TTL) {
-    return folderCache.ids;
-  }
-  const client = getDbClient();
-  const res = await client.execute({
-    sql: 'SELECT drive_folder_id FROM pg_projects WHERE drive_folder_id IS NOT NULL',
-  });
+async function buildAllowedFileIds(apiKey: string): Promise<Set<string>> {
   const ids = new Set<string>();
-  for (const row of res.rows) {
-    const folderId = extractFolderId(String(row.drive_folder_id || ''));
-    if (folderId) ids.add(folderId);
+  const client = getDbClient();
+
+  // (1) File yang sudah pernah dipilih klien
+  const selRes = await client.execute({
+    sql: 'SELECT DISTINCT photo_id FROM pg_selections WHERE photo_id IS NOT NULL'
+  });
+  for (const row of selRes.rows) {
+    const pid = String(row.photo_id || '');
+    if (pid) ids.add(pid);
   }
-  folderCache = { ids, at: Date.now() };
+
+  // (2) Anak langsung setiap folder proyek terdaftar
+  const prjRes = await client.execute({
+    sql: 'SELECT DISTINCT drive_folder_id FROM pg_projects WHERE drive_folder_id IS NOT NULL'
+  });
+  for (const row of prjRes.rows) {
+    const folderId = extractFolderId(String(row.drive_folder_id || ''));
+    if (!folderId) continue;
+    let pageToken = '';
+    do {
+      const listUrl =
+        `https://www.googleapis.com/drive/v3/files?q='${folderId}'+in+parents+and+trashed=false` +
+        `&fields=nextPageToken,files(id)&pageSize=1000&key=${apiKey}` +
+        (pageToken ? `&pageToken=${pageToken}` : '');
+      const listRes = await fetch(listUrl);
+      if (!listRes.ok) {
+        console.error('Download proxy: gagal listing folder', folderId, 'status', listRes.status);
+        break;
+      }
+      const listData = await listRes.json();
+      for (const f of listData.files || []) {
+        if (f.id) ids.add(f.id);
+      }
+      pageToken = listData.nextPageToken || '';
+    } while (pageToken);
+  }
+
+  return ids;
+}
+
+async function getAllowedFileIds(apiKey: string): Promise<Set<string>> {
+  if (allowedCache && Date.now() - allowedCache.at < INDEX_TTL) {
+    return allowedCache.ids;
+  }
+  const ids = await buildAllowedFileIds(apiKey);
+  allowedCache = { ids, at: Date.now() };
   return ids;
 }
 
@@ -55,9 +99,16 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'Layanan unduhan belum dikonfigurasi' }, { status: 500 });
     }
 
-    // Satu panggilan metadata: sekaligus untuk otorisasi (parents) dan header respons
+    // Otorisasi: fileId harus termasuk file proyek terdaftar / pilihan klien
+    const allowed = await getAllowedFileIds(API_KEY);
+    if (!allowed.has(fileId)) {
+      console.warn('Download proxy: akses ditolak untuk file', fileId, '(bukan file proyek terdaftar)');
+      return NextResponse.json({ error: 'Akses ditolak' }, { status: 403 });
+    }
+
+    // Metadata untuk header respons (nama, tipe, ukuran)
     const metaRes = await fetch(
-      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=name,mimeType,size,parents&key=${API_KEY}`
+      `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=name,mimeType,size&key=${API_KEY}`
     );
 
     if (!metaRes.ok) {
@@ -69,14 +120,6 @@ export async function GET(req: Request) {
     }
 
     const meta = await metaRes.json();
-
-    // Otorisasi: file hanya boleh diunduh bila berada di folder Drive proyek terdaftar
-    const parents: string[] = Array.isArray(meta.parents) ? meta.parents : [];
-    const registeredFolders = await getRegisteredFolderIds();
-    if (!parents.some((p) => registeredFolders.has(p))) {
-      console.warn('Download proxy: akses ditolak untuk file', fileId, '(di luar folder proyek terdaftar)');
-      return NextResponse.json({ error: 'Akses ditolak' }, { status: 403 });
-    }
 
     const downloadRes = await fetch(
       `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media&key=${API_KEY}`
