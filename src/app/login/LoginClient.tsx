@@ -7,7 +7,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useModal } from '../../context/ModalContext';
 import { useRouter } from 'next/navigation';
 import { Camera, Loader2, ArrowLeft } from 'lucide-react';
-import ReCAPTCHA from 'react-google-recaptcha';
+import Turnstile from '../../components/Turnstile';
 import BrandLogo from '../../components/BrandLogo';
 
 export default function LoginClient() {
@@ -26,6 +26,14 @@ export default function LoginClient() {
       router.replace('/dashboard');
     }
   }, [token, authLoading, router]);
+
+  // Bila Turnstile belum dikonfigurasi (site key kosong), captcha dianggap
+  // tidak berlaku — server pun melewati verifikasi bila secret belum diset.
+  React.useEffect(() => {
+    if (!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) {
+      setCaptchaToken('turnstile-not-configured');
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -97,11 +105,7 @@ export default function LoginClient() {
           </div>
           
           <div className="recaptcha-wrap">
-            <ReCAPTCHA
-              sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'}
-              onChange={(token) => setCaptchaToken(token)}
-              theme="dark"
-            />
+            <Turnstile onVerify={(token) => setCaptchaToken(token)} />
           </div>
 
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', marginTop: '0.5rem' }}>

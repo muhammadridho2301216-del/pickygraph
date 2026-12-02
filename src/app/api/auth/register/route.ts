@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getDbClient } from '../../../../lib/db';
+import { verifyTurnstile } from '../../../../lib/turnstile';
 import bcrypt from 'bcryptjs';
 
 export async function POST(req: Request) {
@@ -9,17 +10,12 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Semua kolom wajib dan captcha harus diisi' }, { status: 400 });
     }
 
-    const secretKey = process.env.RECAPTCHA_SECRET_KEY;
-    if (secretKey) {
-      const verifyRes = await fetch(`https://www.google.com/recaptcha/api/siteverify`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: `secret=${secretKey}&response=${captchaToken}`
-      });
-      const verifyData = await verifyRes.json();
-      if (!verifyData.success) {
-        return NextResponse.json({ error: 'Verifikasi reCAPTCHA gagal. Anda terdeteksi sebagai bot.' }, { status: 403 });
-      }
+    const captchaOk = await verifyTurnstile(
+      captchaToken,
+      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || null
+    );
+    if (!captchaOk) {
+      return NextResponse.json({ error: 'Verifikasi keamanan gagal. Anda terdeteksi sebagai bot.' }, { status: 403 });
     }
 
     const client = getDbClient();

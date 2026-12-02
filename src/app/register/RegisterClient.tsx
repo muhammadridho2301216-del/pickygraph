@@ -5,7 +5,7 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Camera, Loader2, ArrowLeft } from 'lucide-react';
-import ReCAPTCHA from 'react-google-recaptcha';
+import Turnstile from '../../components/Turnstile';
 import BrandLogo from '../../components/BrandLogo';
 
 export default function RegisterClient() {
@@ -22,6 +22,14 @@ export default function RegisterClient() {
       router.replace('/dashboard');
     }
   }, [token, authLoading, router]);
+
+  // Bila Turnstile belum dikonfigurasi (site key kosong), captcha dianggap
+  // tidak berlaku — server pun melewati verifikasi bila secret belum diset.
+  React.useEffect(() => {
+    if (!process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) {
+      setCaptchaToken('turnstile-not-configured');
+    }
+  }, []);
 
   const validatePassword = (pw: string) => {
     if (pw.length < 8) return "Password harus minimal 8 karakter.";
@@ -117,11 +125,7 @@ export default function RegisterClient() {
           </div>
 
           <div className="recaptcha-wrap" style={{ marginTop: '0.5rem' }}>
-            <ReCAPTCHA
-              sitekey={process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || '6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI'}
-              onChange={(token) => setCaptchaToken(token)}
-              theme="dark"
-            />
+            <Turnstile onVerify={(token) => setCaptchaToken(token)} />
           </div>
 
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', marginTop: '0.5rem' }}>
