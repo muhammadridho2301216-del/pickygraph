@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getDbClient } from '../../../../../lib/db';
-import { genId } from '../../../../../lib/turso';
+import { genId } from '../../../../../lib/id';
 
 export async function POST(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   try {
